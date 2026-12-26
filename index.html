@@ -1,0 +1,1841 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07132a">
+<title>Indicadores da Central Presidencial</title>
+<!-- 25/12/2026: o ícone na tela de início do iPhone abre como aplicativo. SEM manifest de propósito: com manifest o iPhone
+     abre o start_url dele, sem a chave, e o painel nasce trancado (o ícone não enxerga o que o Safari guardou). -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Central">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307132a'/%3E%3Cpath d='M15.300 5C15.300 15 13 22 6 25.500h20C19 22 16.700 15 16.700 5z' fill='%23d9b65c'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="fontes/bodoni-moda-italico.woff2" crossorigin>
+<!-- 07/12/2026, ordem do presidente: "referências e animações presidenciais, como imagens do Palácio da Alvorada".
+     O topo é o Alvorada (fotos livres do Wikimedia Commons, créditos em img/CREDITOS.md e no rodapé), a página se apoia
+     na colunata do Niemeyer e tudo entra com movimento. As animações rodam mesmo com "menos movimento" ligado no
+     Windows (o PC dele pede isso e ele quer ver o painel se mexer). ?parado=1 abre tudo parado, para foto automática. -->
+<style>
+@font-face{font-family:"Bodoni Moda";font-style:italic;font-weight:400 700;font-display:swap;src:url(fontes/bodoni-moda-italico.woff2) format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:400 700;font-display:swap;src:url(fontes/bodoni-moda.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url(fontes/hanken-grotesk.woff2) format("woff2")}
+/* claro = mármore do palácio (padrão: ele pediu o painel claro em 02/12); escuro = a noite no Alvorada, azul e não preto */
+:root,:root[data-theme="light"]{
+  color-scheme:light;
+  --page:#eef0f2; --card:#ffffff; --vidro:#ffffff; --soft:#f3f5f7;
+  --ink:#0d1b33; --ink2:#45526b; --muted:#7c8698;
+  --grid:#e7eaef; --axis:#cfd5de; --ring:#dde2ea; --wash:rgba(13,27,51,.05);
+  --shadow:0 1px 2px rgba(13,27,51,.04),0 14px 34px -16px rgba(13,27,51,.16);
+  --s1:#1f5aa6; --s2:#c96a22; --s3:#128a6b; --s4:#d4a31a; --s5:#b8506e; --s6:#1d7a3a; --s7:#5a4fb0; --s8:#c8403f; --other:#c2c7d0;
+  --good:#0f8f3c; --goodbg:#e4f5e9; --goodtx:#0b6a2c;
+  --warn:#e8a60c; --warnbg:#fdf3d7; --warntx:#855600;
+  --crit:#cf3a3a; --critbg:#fdeaea; --crittx:#a62323;
+  --info:#1f5aa6; --infobg:#e6eef9; --infotx:#1a4c8e;
+  --accent:#1f5aa6; --ouro:#a5832b; --ouro2:#d9b65c; --luz:rgba(165,131,43,.13);
+  --noite:#07132a; --verde:#0a7a4b; --amarelo:#f0c419;
+  --titulo:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;
+  --corpo:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#07132a; --card:#0f1f3e; --vidro:rgba(255,255,255,.05); --soft:rgba(255,255,255,.05);
+  --ink:#eef1f7; --ink2:#bcc5d6; --muted:#8793aa;
+  --grid:rgba(255,255,255,.08); --axis:rgba(255,255,255,.18); --ring:rgba(255,255,255,.11); --wash:rgba(255,255,255,.06);
+  --shadow:none;
+  --s1:#5b9bea; --s2:#e08a44; --s3:#2fb892; --s4:#e3b83a; --s5:#dc7a97; --s6:#3fb663; --s7:#9a8ff0; --s8:#ec6a69; --other:#4a5670;
+  --good:#1f9c49; --goodbg:rgba(34,166,79,.16); --goodtx:#5fd98a; --warnbg:rgba(232,166,12,.16); --warntx:#f5c451;
+  --critbg:rgba(207,58,58,.2); --crittx:#ff8f8f; --infobg:rgba(91,155,234,.17); --infotx:#9cc3f5; --accent:#7fb1f2;
+  --ouro:#d9b65c; --luz:rgba(217,182,92,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.5 var(--corpo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+:root[data-theme="dark"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 700px at 100% 100%,rgba(217,182,92,.07),transparent 62%),radial-gradient(900px 700px at 0% 100%,rgba(64,120,220,.12),transparent 62%)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 36px}
+.spacer{flex:1}
+
+/* ---------- vidro líquido: cartão translúcido com borda de luz ---------- */
+.vidro{position:relative;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 24px 50px -24px rgba(0,0,0,.55)}
+.vidro::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.16) 22%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 60%,rgba(217,182,92,.22) 82%,rgba(217,182,92,.55) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+
+/* ---------- o topo: o Palácio da Alvorada ---------- */
+.palacio{position:relative;isolation:isolate;overflow:hidden;background:var(--noite);color:#fff;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px 20px 176px;min-height:min(82svh,800px)}
+.palacio.baixo{min-height:0;padding:88px 20px 166px}
+.palacio .foto{position:absolute;inset:0;z-index:-3;transform:translate3d(0,var(--py,0px),0)}
+.palacio .foto img{position:absolute;left:-3%;top:-3%;width:106%;height:106%;object-fit:cover;object-position:var(--foco,50% 50%);opacity:0;transition:opacity 1.2s ease}
+.palacio .foto img.on{opacity:1}
+.vivo .palacio .foto img{animation:zoom 30s ease-in-out infinite alternate}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.12) translate3d(-1.200%,-1%,0)}}
+/* as bordas da foto somem no azul da noite */
+.palacio .veu{position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(ellipse 88% 78% at 50% 44%,rgba(7,19,42,.42) 0%,rgba(7,19,42,.66) 74%,rgba(7,19,42,.92) 100%),
+  linear-gradient(to bottom,rgba(7,19,42,.66) 0%,rgba(7,19,42,0) 32%)}
+/* foto com muita letra ou muito claro atrás do título (a parede dourada do Dinheiro): véu mais forte */
+.palacio.forte .veu{background-color:rgba(7,19,42,.3)}
+/* a faixa presidencial: verde, amarelo, verde */
+.faixa{position:absolute;top:0;left:0;right:0;height:6px;z-index:3;overflow:hidden;transform-origin:0 50%;
+  background:linear-gradient(to bottom,var(--verde) 0 34%,var(--amarelo) 34% 66%,var(--verde) 66%)}
+.faixa::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+.vivo:not(.aberto) .faixa{transform:scaleX(0)}
+.vivo.aberto .faixa{animation:corre 1.5s cubic-bezier(.22,1,.36,1) both}
+.vivo.aberto .faixa::after{animation:brilho 5.5s ease-in-out 1.6s infinite}
+@keyframes corre{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes brilho{0%{left:-30%}38%,100%{left:130%}}
+.cabeca{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:18px;right:18px;display:flex;align-items:center;gap:8px;z-index:2}
+.pilula,.iconbtn{border:0;border-radius:999px;height:36px;display:inline-flex;align-items:center;padding:0 14px;font-size:13px;font-weight:550;color:#fff;
+  background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1)}
+.pilula::before{content:"";width:7px;height:7px;border-radius:50%;background:#48e08a;margin-right:8px;box-shadow:0 0 0 0 rgba(72,224,138,.6)}
+.vivo .pilula::before{animation:pulso 2.4s ease-out infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(72,224,138,.55)}70%,100%{box-shadow:0 0 0 9px rgba(72,224,138,0)}}
+.iconbtn{cursor:pointer;min-width:36px;justify-content:center;transition:background-color .3s ease,transform .3s cubic-bezier(.22,1,.36,1)}
+.iconbtn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+.selo{display:block;width:96px;height:96px;color:var(--ouro2);flex:none}
+.palacio.baixo #seloTopo .selo{width:58px;height:58px}
+.palacio .saud{font:500 15.5px/1.4 var(--corpo);color:rgba(255,255,255,.88);margin:18px 0 0;text-shadow:0 1px 14px rgba(4,12,28,.6)}
+.palacio.baixo .saud{font:italic 400 clamp(19px,2.5vw,25px)/1.15 var(--titulo);color:#fff;margin-top:12px}
+.palacio h1{font:italic 400 clamp(41px,7.600vw,98px)/.95 var(--titulo);letter-spacing:-.025em;margin:10px auto 0;max-width:10.500em;text-wrap:balance;padding-bottom:.08em;text-shadow:0 2px 40px rgba(4,12,28,.85),0 1px 4px rgba(4,12,28,.45)}
+.palacio.baixo h1{font-size:clamp(46px,6.600vw,86px);margin-top:4px}
+.palacio .linha{font-size:14.5px;color:rgba(255,255,255,.82);margin:14px auto 0;max-width:62ch;text-shadow:0 1px 14px rgba(4,12,28,.65)}
+.bt{display:inline-block;will-change:transform,filter,opacity}
+/* os quatro números do dia, numa placa de vidro */
+.placa{margin:30px auto 0;width:min(100%,880px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:24px}
+.placa button{position:relative;border:0;background:none;color:#fff;padding:20px 8px 17px;cursor:pointer;text-align:center;transition:background-color .35s ease;min-width:0}
+.placa button:first-child{border-radius:24px 0 0 24px} .placa button:last-child{border-radius:0 24px 24px 0}
+.placa button:hover{background:rgba(255,255,255,.07)}
+.placa button+button::after{content:"";position:absolute;left:0;top:24%;bottom:24%;width:1px;background:rgba(255,255,255,.17)}
+.placa b{display:block;font:500 clamp(25px,3.300vw,38px)/1.05 var(--titulo);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.placa span{display:block;margin-top:7px;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.78)}
+.placa i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+/* a colunata do Niemeyer: a página se apoia nela */
+.colunas{position:absolute;left:0;bottom:-1px;z-index:1;display:block;pointer-events:none}
+.colunas path,.colunas rect{fill:var(--page)}
+.colunas .laje{fill:var(--ouro2);opacity:.85}
+/* noite (10/12): a página azul sumia na foto escurecida; as colunas ganham o contorno dourado da iluminação do palácio */
+:root[data-theme="dark"] .colunas .co{stroke:rgba(217,182,92,.62);stroke-width:1.3;paint-order:stroke;
+  filter:drop-shadow(0 -3px 10px rgba(217,182,92,.22))}
+.colunas .co{transform-box:fill-box;transform-origin:50% 100%}
+.vivo:not(.aberto) .colunas .co{transform:scaleY(0)}
+.vivo.aberto .colunas .co{animation:sobe 1.200s cubic-bezier(.22,1,.36,1) both}
+.vivo:not(.aberto) .colunas .laje{transform:scaleX(0)}
+.colunas .laje{transform-box:fill-box;transform-origin:50% 50%}
+.vivo.aberto .colunas .laje{animation:abre 1.400s cubic-bezier(.22,1,.36,1) .5s both}
+.vivo.erguido .colunas .co,.vivo.erguido .colunas .laje{animation:none}
+@keyframes sobe{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes abre{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:700px){
+  .palacio{padding:86px 16px 112px;min-height:0}
+  .palacio.baixo{padding:80px 16px 98px}
+  .selo{width:78px;height:78px}
+  .cabeca{top:calc(18px + env(safe-area-inset-top,0px));left:12px;right:12px}
+  .placa{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}
+  .placa button{padding:16px 6px 14px;border-radius:0!important}
+  .placa button:nth-child(3)::after{display:none}
+  .placa button:nth-child(n+3){border-top:1px solid rgba(255,255,255,.15)}
+}
+
+/* ---------- as abas, presas no alto quando a página rola ---------- */
+.barra{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--page) 84%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-bottom:1px solid transparent;transition:border-color .35s ease,box-shadow .35s ease}
+.barra.presa{border-bottom-color:var(--ring);box-shadow:0 14px 30px -22px rgba(13,27,51,.35)}
+.barra .dentro{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:6px}
+.mini{display:flex;align-items:center;gap:9px;font:italic 500 18px/1 var(--titulo);white-space:nowrap;max-width:0;opacity:0;overflow:hidden;
+  transition:max-width .6s cubic-bezier(.22,1,.36,1),opacity .4s ease;flex:none}
+.mini .selo{width:32px;height:32px;color:var(--ouro)}
+.barra.presa .mini{max-width:260px;opacity:1;margin-right:8px}
+@media (max-width:820px){.mini span{display:none}.barra.presa .mini{max-width:34px}}
+nav.tabs{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs::before,nav.tabs::after{content:"";margin:auto}
+nav.tabs button{border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--ink2);font-weight:600;white-space:nowrap;border-radius:999px;font-size:14px;
+  transition:color .25s ease,background-color .3s ease}
+nav.tabs button:hover{color:var(--ink);background:var(--wash)}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--page)}
+nav.tabs .n{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:9px;background:var(--wash);color:inherit;font-size:11px;line-height:18px;text-align:center}
+nav.tabs button[aria-selected="true"] .n{background:color-mix(in srgb,var(--page) 22%,transparent)}
+
+h1{font-size:26px;letter-spacing:-.02em;margin:18px 0 2px;font-weight:700}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.hojepag .minirow{font-size:15px;padding:8px 0}
+.hojepag .orig{font-size:11.5px;color:var(--muted);font-weight:500;margin-left:6px}
+/* cartões: fio dourado no alto e uma luz que segue o mouse */
+.card{position:relative;background:var(--vidro);border:1px solid var(--ring);border-radius:20px;padding:20px;min-width:0;box-shadow:var(--shadow)}
+.card::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:1px;pointer-events:none;opacity:.8;
+  background:linear-gradient(90deg,transparent,var(--ouro2) 28%,var(--ouro2) 72%,transparent)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s ease;
+  background:radial-gradient(320px circle at var(--x,50%) var(--y,50%),var(--luz),transparent 66%)}
+.card:hover::after{opacity:1}
+.card .card{border-radius:16px}
+.card .card::before,.card .card::after{display:none}
+:root[data-theme="dark"] .card{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 1px rgba(255,255,255,.08)}
+.aguarda{opacity:0}
+.card h2{font-size:15px;margin:0;font-weight:650}
+.card .hint{color:var(--muted);font-size:12.5px;margin:2px 0 12px}
+.fact{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+.fact:hover{transform:translateY(-3px)}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.topic{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:650;color:var(--ink2);white-space:nowrap}
+/* título comprido não estoura a tela do celular (13/12/2026): quebra a linha e o selo desce */
+@media (max-width:640px){.topic{white-space:normal;min-width:0;flex:1 1 200px}}
+/* com 4 cartões na linha não cabe rótulo e selo lado a lado: o selo desce, igual em todos */
+@media (min-width:901px){.g4>.fact .top{flex-direction:column;align-items:flex-start;gap:9px}}
+.topic .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
+.fact .head,.headline{font-size:18px;font-weight:680;line-height:1.3;letter-spacing:-.01em}
+.fact .num{font:500 34px/1.05 var(--titulo);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.015em}
+.fact .det,.detline{font-size:13px;color:var(--ink2)}
+.fact .more{font-size:12.5px;color:var(--accent);font-weight:600;margin-top:auto}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:650;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.good{background:var(--goodbg);color:var(--goodtx)}
+/* quadro "pagamentos de hoje" sem nada a pagar: inteiro verde (pedido dele, 03/12) */
+.card.livre{background:var(--good);border-color:var(--good);color:#fff}
+.card.livre::before{display:none}
+.card.livre .topic,.card.livre .headline,.card.livre .empty,.card.livre .detline{color:#fff!important}
+.card.livre .headline{font-size:24px}
+.card.livre .chip{background:#fff;color:var(--good);font-size:15px;padding:6px 14px;font-weight:750}
+.card.livre .topic svg,.card.livre .topic .ic{filter:brightness(0) invert(1)}
+ .chip.warn{background:var(--warnbg);color:var(--warntx)}
+.chip.crit{background:var(--critbg);color:var(--crittx)} .chip.info{background:var(--infobg);color:var(--infotx)} .chip.mute{background:var(--wash);color:var(--ink2)}
+.chip svg{width:12px;height:12px}
+.minirow{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-top:1px solid var(--grid)}
+.minirow:first-child{border-top:0}
+.minirow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.minirow b{font-weight:600;white-space:nowrap}
+.sug{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--grid);align-items:flex-start}
+.sug:first-of-type{border-top:0}
+.sug .n{width:26px;height:26px;border-radius:50%;background:var(--infobg);color:var(--infotx);display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.sug .t{font-weight:600;font-size:14.5px} .sug .d{font-size:13px;color:var(--ink2)}
+.list{list-style:none;margin:0;padding:0}
+.atalhos{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.atalho{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;padding:14px 16px;border:1px solid var(--ring);border-radius:14px;
+  background:var(--soft);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s;min-width:0;overflow-wrap:anywhere}
+.atalho b{font-size:15.5px}.atalho span{grid-column:1/-1;color:var(--muted);font-size:13px}
+.atalho i{font-style:normal;color:var(--accent);font-weight:700;font-size:18px}
+.atalho:hover,.atalho:focus-visible{border-color:var(--accent);transform:translateY(-1px)}
+/* aba Estudos (12/12/2026) */
+.curso{display:flex;flex-direction:column;gap:10px}
+.curso .cab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
+.curso .ordem{font:600 30px/1 var(--titulo);font-variation-settings:"opsz" 8;font-variant-numeric:lining-nums tabular-nums;color:var(--ouro);min-width:38px}
+.curso h2{margin:0;overflow-wrap:anywhere}
+.curso .selos{display:flex;flex-wrap:wrap;gap:6px;grid-column:2}
+.curso .pt{margin:0;color:var(--ink2);font-size:14px;line-height:1.45}
+.curso .meter{height:8px} .curso .meter i{background:var(--good);transition:width .4s}
+.curso.feito{border-color:var(--good)}
+.curso .atalho{padding:11px 14px} .curso .atalho b{font-size:14.5px}
+.aulas{margin:8px 0 0;padding:0;list-style:none}
+.aulas .sec{margin:14px 0 4px;font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.aulas .sec:first-child{margin-top:6px}
+.aula{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--grid);min-width:0}
+.aula input{width:20px;height:20px;accent-color:var(--good);margin:0;cursor:pointer}
+.aula a{color:var(--ink);text-decoration:none;font-size:14px;overflow-wrap:anywhere}
+.aula a:hover,.aula a:focus-visible{color:var(--accent);text-decoration:underline}
+.aula.vista a{color:var(--muted);text-decoration:line-through}
+.aula .tipo{color:var(--muted);font-size:12px;white-space:nowrap}
+.gnota{color:var(--muted);font-size:13.5px;margin:-6px 0 12px}
+/* aba Fundação (13/12/2026) */
+.papel{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--grid)}
+.papel:first-of-type{border-top:0;padding-top:4px}
+.papel .ix{font:600 26px/1 var(--titulo);font-variant-numeric:lining-nums;min-width:30px}
+.papel b{display:block;font:600 20px/1.25 var(--titulo);font-variant-numeric:lining-nums;letter-spacing:-.01em;color:var(--ink)}
+.papel span{color:var(--muted);font-size:13.5px}
+.papel b .dg{font:inherit;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:.86em;color:inherit}
+.tar{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--grid)}
+.tar:first-child{border-top:0}
+.tar .nn{font:600 15px/1.4 var(--titulo);color:var(--muted);font-variant-numeric:tabular-nums}
+.tar.feita .tx{color:var(--muted);text-decoration:line-through}
+.tar .tx{font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.frtit{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:18px 0 2px}
+.frtit:first-of-type{margin-top:6px}
+.frente{border-top:3px solid var(--fr)}
+.frente h2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.frente .quando{font-size:13px;color:var(--ink2);font-weight:600;margin:6px 0 10px}
+.frente p{margin:6px 0 0;font-size:14px;line-height:1.45}
+.gantt{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px 10px;align-items:center;font-size:12.5px}
+.gantt .nm{color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .trilha{position:relative;height:18px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px calc(100%/12))}
+.gantt .per{position:absolute;top:4px;height:10px;border-radius:5px;opacity:.38}
+.gantt .pt{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}
+.gantt .ms{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));color:var(--muted);font-size:11px;text-align:center}
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.mes{border:1px solid var(--grid);border-radius:14px;padding:12px 14px;min-width:0}
+.mes h3{margin:0 0 6px;font:600 17px/1.2 var(--titulo);display:flex;justify-content:space-between;gap:8px}
+.mes h3 small{font:600 11px/1.6 inherit;font-family:inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mes .it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.4;padding:5px 0;align-items:start}
+.mes .it b{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink2);display:flex;align-items:center;gap:5px}
+.mes.vazio{opacity:.6}
+.mes .it.sd{grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){.gantt{grid-template-columns:84px minmax(0,1fr)} .gantt .pt{width:10px;height:10px;margin-left:-5px;top:4px;border-width:1.5px} .tar{grid-template-columns:28px minmax(0,1fr)} .tar .chip{grid-column:2;justify-self:start}}
+.list li{padding:10px 0;border-top:1px solid var(--grid);display:flex;gap:12px;align-items:flex-start;min-width:0}
+.list li:first-child{border-top:0}
+.when{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px;min-width:48px;flex-shrink:0;font-weight:550}
+.txt{min-width:0;flex:1;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:12.5px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);padding:2px 8px;border-radius:999px;background:var(--wash);white-space:nowrap;font-weight:550}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.fbtn{border:1px solid var(--ring);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink2);display:inline-flex;gap:6px;align-items:center;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+.fbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.search{width:100%;border:1px solid var(--ring);background:var(--card);border-radius:12px;padding:10px 13px;font:inherit;color:var(--ink);margin-bottom:10px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.clamp.open{-webkit-line-clamp:unset}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px} .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+svg{display:block;max-width:100%} svg text{font-family:inherit}
+.chart{position:relative;width:100%}
+#tip{position:fixed;z-index:99;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--ring);box-shadow:0 8px 28px rgba(0,0,0,.14);border-radius:12px;padding:9px 11px;font-size:12.5px;max-width:290px;opacity:0;transition:opacity .08s}
+.section{margin-top:14px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.sectitle{font:italic 400 27px/1.1 var(--titulo);letter-spacing:-.01em;color:var(--ink);margin:32px 0 12px}
+.daylabel{font-size:12.5px;font-weight:700;color:var(--ink2);margin:16px 0 6px}
+.daylabel.today{color:var(--accent)}
+.evt{display:flex;gap:12px;padding:10px 12px;border-radius:12px;background:var(--soft);margin-bottom:6px;align-items:flex-start}
+.evt .bar{width:4px;align-self:stretch;border-radius:2px;background:var(--accent);flex-shrink:0}
+.evt.rep .bar{background:var(--axis)} .evt.pay .bar{background:var(--s2)} .evt.fund .bar{background:var(--s3)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{color:var(--muted);text-align:center;font-size:12px;font-weight:600;padding-bottom:2px}
+.cal .d{min-height:112px;border-radius:12px;background:var(--soft);padding:6px 7px;display:flex;flex-direction:column;gap:3px;min-width:0;border:1px solid transparent}
+.cal .d.out{opacity:.4}
+.cal .d.today{border-color:var(--accent);background:var(--infobg)}
+.cal .d .num{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12.5px;font-weight:650}
+.cal .e{font-size:11.5px;line-height:1.25;padding:2px 5px;border-radius:5px;background:var(--card);border-left:3px solid var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .e.rep{border-left-color:var(--axis);color:var(--ink2)} .cal .e.pay{border-left-color:var(--s2)} .cal .e.fund{border-left-color:var(--s3)}
+.cal .mais{font-size:11px;color:var(--muted)}
+@media (max-width:640px){.cal{gap:3px}.cal .d{min-height:62px;padding:4px}.cal .e{font-size:0;height:6px;padding:0;border-left-width:0;background:var(--accent);border-radius:3px}.cal .e.rep{background:var(--axis)}.cal .e.pay{background:var(--s2)}.cal .e.fund{background:var(--s3)}.cal .mais{display:none}}
+.org{display:flex;flex-direction:column;align-items:center}
+.org .node{border:1px solid var(--ring);background:var(--soft);border-radius:14px;padding:9px 16px;text-align:center;font-weight:650;font-size:14px}
+.org .node small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.org .node.me{background:var(--infobg);border-color:var(--accent)}
+.org .vline{width:2px;height:16px;background:var(--axis)}
+.org .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px;width:100%}
+.block{border-radius:14px;background:var(--soft);padding:12px 14px}
+.block h3{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.block div{font-size:13.5px;padding:2px 0}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px;font-weight:600}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)} details li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:9px 6px;border-bottom:1px solid var(--grid);vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lock{min-height:70vh;display:grid;place-items:center;text-align:center;padding:24px}
+.lock .box{max-width:360px}
+.lock .ic{width:56px;height:56px;border-radius:16px;background:var(--infobg);display:grid;place-items:center;margin:0 auto 14px}
+/* painel trancado: a rampa de entrada do palácio */
+.portaria{position:fixed;inset:0;z-index:30;isolation:isolate;display:grid;place-items:center;padding:24px;background:var(--noite);color:#fff;text-align:center}
+.portaria>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.vivo .portaria>img{animation:zoom 30s ease-in-out infinite alternate}
+.portaria::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(7,19,42,.3),rgba(7,19,42,.74))}
+.portaria .box{max-width:400px;padding:34px 28px 30px;border-radius:28px;display:grid;justify-items:center;gap:6px}
+.portaria .selo{width:84px;height:84px;margin-bottom:10px}
+.portaria h1{font:italic 400 38px/1 var(--titulo);margin:0;letter-spacing:-.02em}
+.portaria .sub{color:rgba(255,255,255,.8);margin:8px 0 0;font-size:14.5px}
+.meter{height:14px;border-radius:7px;background:var(--wash);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:7px}
+.big{font:500 40px/1.05 var(--titulo);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.015em}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.areacard .st{margin:6px 0 8px}
+.areacard .estado{font-size:13.5px;color:var(--ink2)}
+.kv{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.kv b{color:var(--ink);font-size:15px;font-weight:700;display:block}
+.stat .lab{font-weight:600;color:var(--muted);font-size:12.5px}
+.stat .v{font:500 27px/1.15 var(--titulo);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;margin-top:4px}
+/* ---------- aba Dinheiro ultra detalhada (ordem dele, 13/12/2026: sem limite semanal, muitos dados) ---------- */
+.cons{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--grid);font-size:14px;line-height:1.45}
+.cons:first-of-type{border-top:0}
+.cons i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.cons.alerta i{background:var(--crit)} .cons.atencao i{background:var(--warn)} .cons.bom i{background:var(--good)} .cons.info i{background:var(--s1)}
+.alav{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.alav>div{border-radius:16px;background:var(--soft);padding:14px 16px}
+.alav b{display:block;font:600 26px/1.1 var(--titulo);color:var(--goodtx);font-variant-numeric:lining-nums tabular-nums}
+.alav b small{font:500 13px var(--corpo);color:var(--muted)}
+.alav .t{font-weight:650;font-size:14px;margin-top:6px} .alav .d{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.rolar{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* parte 3 do plano (13/12/2026): semana em linha, cartões grandes do Resumo, ficha de estudo */
+.semana{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;padding-bottom:4px}
+.semana .dia{border:1px solid var(--grid);border-radius:14px;padding:10px 10px 8px;min-height:150px;min-width:0;background:var(--card)}
+.semana .dia.hoje{border-color:var(--ouro);box-shadow:0 0 0 2px var(--luz) inset;background:linear-gradient(180deg,var(--luz),transparent 70%)}
+.semana .dia .dn{font-size:11px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.semana .dia.hoje .dn{color:var(--ouro)}
+.semana .dia .dd{font:600 26px/1.05 var(--titulo);font-variant-numeric:lining-nums;color:var(--ink);margin:2px 0 8px}
+.semana .ev{font-size:12px;line-height:1.3;padding:5px 7px;border-radius:8px;margin-top:5px;background:var(--soft);border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.semana .ev b{display:block;font-size:11px;font-weight:700;color:var(--ink2)}
+.semana .ev.pay{border-left-color:var(--s2)} .semana .ev.fund{border-left-color:var(--s3)} .semana .ev.rep{border-left-color:var(--axis);color:var(--ink2)}
+.semana .livre{font-size:12px;color:var(--muted);margin-top:6px}
+.g4 .largo{grid-column:span 2}
+.curso.agora{border-top:3px solid var(--ouro2);box-shadow:0 10px 34px var(--luz)}
+@media (max-width:1100px){.g4 .largo{grid-column:1 / -1}}
+.tarmini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px;padding:7px 0;border-top:1px solid var(--grid)}
+.tarmini span{overflow-wrap:anywhere}
+/* aba Plano e o cartão do plano no Resumo (pedido dele no terminal, 15/12/2026) */
+.mis{display:grid;grid-template-columns:28px minmax(0,1fr);gap:11px;align-items:start;padding:10px 0;border-top:1px solid var(--grid);font-size:14.5px;line-height:1.42}
+.mis:first-child{border-top:0}
+.mis .mk{position:relative;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--axis);background:var(--card);display:grid;place-items:center;padding:0;font:800 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:transparent;margin-top:-1px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,border-color .2s ease,transform .15s ease}
+.mis .mk::before{content:"";position:absolute;inset:-10px}
+.mis .mk:active{transform:scale(.9)}
+.mis .mk.ok{background:var(--good);border-color:var(--good);color:#fff}
+.mis .mk[disabled]{cursor:default}
+.mis .tx{overflow-wrap:anywhere}
+.mis.feita .tx{color:var(--muted)}
+/* 22/12/2026, ele no terminal: "não tô vendo as coisas interligadas". O selo do mês em cada mínima e a tabela das frentes */
+.mis .cm{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--goodtx);background:var(--goodbg);border-radius:999px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
+.lig .agora{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px;line-height:1.42}
+.lig .agora .nl{display:block;font-size:11.5px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.lig .cab,.lig .fr{display:grid;grid-template-columns:minmax(0,1fr) 50px 58px 70px;gap:6px;align-items:center}
+.lig .cab{margin-top:14px;padding:0 0 6px;font-size:11.5px;font-weight:750;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:center}
+.lig .cab > span:first-child{text-align:left}
+.lig .cab small{display:block;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.lig .fr{padding:10px 0;border-top:1px solid var(--grid);cursor:pointer;-webkit-tap-highlight-color:transparent;font-size:14.5px}
+.lig .fr:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.lig .fr .nm{display:flex;align-items:center;gap:7px;font-weight:700;min-width:0;color:var(--ink)}
+.lig .fr .nm i{font-style:normal;color:var(--accent);font-weight:800;transition:transform .2s}
+.lig .fr.aberta .nm i{transform:rotate(90deg)}
+.lig .c{text-align:center;font-weight:750;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lig .c.ok{color:var(--good)}
+.lig .c.falta{color:var(--warntx)}
+.lig .c.nada{color:var(--axis);font-weight:500}
+.lig .det{padding:0 0 10px}
+.lig .det .nv{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:7px 0 0;font-size:13.5px;line-height:1.42;align-items:start}
+.lig .det .nv .nl{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:3px}
+.lig .det .mis{padding:4px 0;font-size:13.5px;border-top:0}
+.lig .det .qd{font-size:12px;color:var(--muted);margin-left:6px}
+.lig .vazio{color:var(--muted)}
+.lig .leg{margin-top:10px;font-size:12px;color:var(--muted)}
+/* 17/12/2026: o que falta na semana, no mês e no ciclo (pedido dele no terminal) */
+.metas .grupo{margin-top:12px}
+.metas .grupo:first-of-type{margin-top:6px}
+.metas .gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:6px 0 2px}
+.metas .gt{flex-wrap:wrap;row-gap:2px}
+.metas .gt .t{white-space:nowrap}
+.metas .gt small{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+.metas .gt small.perto{color:var(--warn)}
+.metas .qd{font-size:12px;color:var(--muted);margin-left:6px}
+.metas .feitas{font-size:12.5px;color:var(--muted);padding:6px 0 2px}
+.metas details.grupo summary{cursor:pointer;list-style:none}
+.metas details.grupo summary::-webkit-details-marker{display:none}
+.metas details.grupo summary::after{content:"ver ›";font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent);margin-left:8px}
+.metas details.grupo[open] summary::after{content:"fechar"}
+.mis .tx b{display:inline-flex;align-items:center;gap:6px;font-weight:700;margin-right:6px;color:var(--ink)}
+/* a dica de cada missão (robô nº 128, 16/12/2026): tocar no nome abre onde ele parou e o link */
+.mis .tx[data-dk]{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:6px}
+.mis .tx[data-dk]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mis .dseta{display:inline-block;margin-left:7px;color:var(--accent);font-weight:800;transition:transform .2s}
+.mis.aberta .dseta{transform:rotate(90deg)}
+.mis .dica{grid-column:2;margin-top:2px;padding:11px 13px;border-left:3px solid var(--accent);background:var(--soft);border-radius:10px;font-size:14px;line-height:1.48;overflow-wrap:anywhere;cursor:default}
+.mis .dica p{margin:0;white-space:pre-line}
+.mis .dica .atalho{margin-top:10px;padding:11px 14px}
+.mis .dica .atalho b{font-size:14.5px}
+.mis .dica .quando{display:block;margin-top:7px;color:var(--muted);font-size:12.5px}
+.niv .dicaf{display:block;margin-top:6px;color:var(--muted);font-size:13.5px;white-space:pre-line}
+.niv .dicaf a{color:var(--accent);font-weight:700}
+.hojeplano .more{font-size:12.5px;color:var(--accent);font-weight:600}
+.stat .v small{font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);letter-spacing:0}
+.semana.curta .dia{min-height:0;padding-bottom:12px}
+.semana .pl-n{font:600 22px/1.1 var(--titulo);font-variant-numeric:lining-nums;margin-bottom:6px}
+.semana .pl-n small{font:600 12px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.niv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--grid);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.niv .nl{display:flex;align-items:center;gap:6px;align-self:start;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.niv .vazio{color:var(--muted)}
+.niv.hoje{background:var(--luz);border-radius:10px;border-top-color:transparent;padding:10px;margin:2px -10px 0}
+.niv.hoje .nl{color:var(--ouro)}
+.niv.pal{grid-template-columns:minmax(0,1fr)}
+.frente .alvo{font-size:16px;font-weight:650;line-height:1.4;letter-spacing:-.005em;margin:8px 0 12px;color:var(--ink)}
+.frente .alvo .nl{display:block;font-size:11px;font-weight:750;line-height:1.7;letter-spacing:.06em;text-transform:uppercase;color:var(--fr)}
+.linhap{position:relative;height:44px;border-radius:12px;background:var(--wash);overflow:hidden;margin-top:12px}
+.linhap .seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:650;color:#fff;white-space:nowrap;overflow:hidden;background:var(--c);opacity:.42;border-right:2px solid var(--card)}
+.linhap .seg.atual{opacity:1}
+.linhap .agora{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ouro2);box-shadow:0 0 0 1px var(--card)}
+.linhapm{position:relative;height:16px;font-size:11px;color:var(--muted);margin:5px 0 8px}
+.linhapm span{position:absolute;transform:translateX(-50%)}
+@media (min-width:641px){.meses.dois{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cit{font-size:21px;line-height:1.6;max-width:760px} .card.cit{margin:0 auto 18px;padding:28px} .cit blockquote{margin:0} .cit p{margin:0 0 .8em;text-wrap:pretty} .cit p:last-child{margin-bottom:0}
+.cit footer{margin-top:20px;padding-top:14px;border-top:1px solid var(--grid);font-size:14px;line-height:1.5;color:var(--ink2)} .cit footer b,.cit footer span{display:block} .cit footer b{color:var(--ink);font-weight:650}
+.cit.longa{cursor:pointer} .cit.longa blockquote{max-height:9.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.cit .abre{border:0;background:none;padding:10px 0 0;color:var(--accent);font:650 15px/1.4 var(--corpo);cursor:pointer} .folha.cit blockquote{clear:both;padding-top:14px}
+@media (max-width:640px){.card.cit{padding:22px 20px}}
+.btn-ficha{border:1px solid var(--ring);background:var(--card);color:var(--accent);font:650 11.5px/1 inherit;font-family:inherit;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:120;background:rgba(5,12,28,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.modal .folha{background:var(--card);color:var(--ink);border-radius:20px;max-width:720px;width:100%;padding:26px 26px 30px;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative}
+.modal .fechar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;float:right;border:1px solid var(--ring);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2)}
+.ficha h1{font:600 30px/1.1 var(--titulo);margin:6px 0 8px} .ficha h2{font:italic 400 22px/1.2 var(--titulo);margin:22px 0 8px;color:var(--ink)}
+.ficha .trilha,.ficha .orig,.ficha .meta{color:var(--muted);font-size:12.5px} .ficha .capa{border-bottom:1px solid var(--grid);padding-bottom:12px}
+.ficha p{font-size:15px;line-height:1.55;margin:8px 0} .ficha .frase{font:italic 400 19px/1.45 var(--titulo);color:var(--ink);border-left:3px solid var(--ouro);padding-left:12px}
+.ficha .cartao{border:1px solid var(--grid);border-radius:14px;padding:12px 14px;margin:10px 0}
+.ficha .cartao .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wash);font-weight:750;font-size:12.5px;margin-right:8px}
+.ficha .cartao .t{font-size:15.5px}
+.ficha .cmd{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}
+.ficha .cuidado{background:var(--warnbg,rgba(255,201,64,.14));border-radius:10px;padding:8px 11px;font-size:13.5px;margin:8px 0}
+.ficha ul{padding-left:20px} .ficha li{margin:5px 0;font-size:14.5px;line-height:1.5}
+.heat table{min-width:560px} .heat td,.heat th{padding:7px 8px;font-size:13px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.heat th{font-weight:650;color:var(--muted);font-size:12px;border-bottom:1px solid var(--axis)} .heat td:first-child,.heat th:first-child{text-align:left}
+.calor{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px;padding:2px 0 6px;min-width:440px}
+.calor span{border-radius:4px;background:var(--wash);aspect-ratio:1;max-height:34px} .calor span.fut{background:none}
+.calor-sem{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);min-width:440px}
+.rosca{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.rosca svg{flex:none} .rosca .legend{flex-direction:column;gap:7px;margin:0}
+.barra-lugar{height:6px;border-radius:3px;background:var(--s1);margin-top:6px;opacity:.8}
+.mesatab td.num{font-size:13px}
+.mesatab tr.parcial td{color:var(--ink2);font-style:italic}
+
+/* ---------- movimento dos gráficos (só quando a aba acabou de abrir) ---------- */
+.anima .cresce{transform-box:fill-box;transform-origin:50% 100%;animation:cresce .95s cubic-bezier(.22,1,.36,1) both}
+.anima .cresceh{transform-box:fill-box;transform-origin:0 50%;animation:cresceh .95s cubic-bezier(.22,1,.36,1) both}
+.anima .traco{stroke-dasharray:1;stroke-dashoffset:1;animation:traca 1.600s cubic-bezier(.65,0,.35,1) .3s forwards}
+.anima .some{animation:some 1s ease 1.100s both}
+.anima .ponto{transform-box:fill-box;transform-origin:50% 50%;animation:ponto .55s cubic-bezier(.34,1.56,.64,1) 1.300s both}
+.anima .meter i{animation:enche 1.200s cubic-bezier(.22,1,.36,1) .35s both}
+.anima .seg{transform-origin:0 50%;animation:cresceh .9s cubic-bezier(.22,1,.36,1) .3s both}
+.anima .aguarda .cresce,.anima .aguarda .cresceh,.anima .aguarda .traco,.anima .aguarda .some,.anima .aguarda .ponto,.anima .aguarda .meter i,.anima .aguarda .seg{animation-play-state:paused}
+@keyframes cresce{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes cresceh{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes traca{to{stroke-dashoffset:0}}
+@keyframes some{from{opacity:0}}
+@keyframes ponto{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes enche{from{width:0}}
+
+/* ---------- a abertura: o selo se desenha e o contador sobe ---------- */
+.abertura{position:fixed;inset:0;z-index:999;background:var(--noite);color:#f4f1e6;display:grid;place-items:center;overflow:hidden;
+  transition:transform 1.050s cubic-bezier(.76,0,.24,1)}
+.abertura::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 46%,rgba(217,182,92,.1),transparent 70%)}
+.abertura.sai{transform:translate3d(0,-101%,0)}
+.abertura .meio{position:relative;display:grid;justify-items:center;gap:26px;padding:0 20px;text-align:center}
+.abertura .selo{width:min(40vw,168px);height:min(40vw,168px)}
+.abertura .selo .tr{stroke-dasharray:1.03;stroke-dashoffset:1.03;animation:traca 1.300s cubic-bezier(.65,0,.35,1) forwards}
+.abertura .selo .tr:nth-of-type(2){animation-delay:.15s} .abertura .selo .tr:nth-of-type(3){animation-delay:.3s}
+.abertura .selo .le,.abertura .selo .pr{opacity:0;animation:surge .9s ease .45s forwards}
+@keyframes surge{from{opacity:0}to{opacity:1}}
+.abertura .palavra{font:italic 400 clamp(30px,5.600vw,54px)/1.1 var(--titulo);min-height:1.2em;letter-spacing:-.01em}
+.abertura .rotulo{position:absolute;top:26px;left:26px;font-size:12.5px;font-weight:600;letter-spacing:.24em;color:rgba(244,241,230,.55)}
+.abertura .numero{position:absolute;right:24px;bottom:18px;font:400 clamp(70px,13vw,140px)/1 var(--titulo);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.03em}
+.abertura .trilho{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}
+.abertura .trilho i{display:block;height:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--verde),var(--amarelo));box-shadow:0 0 12px rgba(240,196,25,.5)}
+
+/* ---------- rodapé: a frase da parede dourada e os créditos das fotos ---------- */
+.rodape{max-width:820px;margin:26px auto 0;padding:0 20px 72px;text-align:center;color:var(--ink2)}
+.rodape .fio{width:120px;height:1px;margin:0 auto 26px;background:linear-gradient(90deg,transparent,var(--ouro),transparent)}
+.rodape blockquote{margin:0;font:italic 400 clamp(19px,2.600vw,25px)/1.36 var(--titulo);color:var(--ink);text-wrap:balance}
+.rodape .quem{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.rodape details{margin-top:18px;font-size:12.5px;text-align:left}
+.rodape details summary{text-align:center;color:var(--muted);font-weight:550;font-size:12.5px}
+.rodape details ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;color:var(--muted)}
+/* números: a Bodoni no tamanho ótico pequeno (traço fino mais grosso), senão o "1" vira "I" nos cartões */
+.placa b,.fact .num,.big,.stat .v{font-variation-settings:"opsz" 8;font-weight:600}
+[hidden]{display:none!important}
+/* ---------- no dedo (25/12/2026: "quero abrir no celular e que dê pra fazer tudo que faz no PC") ---------- */
+button,a,summary,label,.mis .tx,.lig .fr,.fact{touch-action:manipulation}
+@media (hover:none){
+  .mis .mk{width:30px;height:30px}
+  .aula{padding:4px 0} .aula input{width:27px;height:27px} .aula a{padding:9px 0}
+  .btn-ficha{padding:10px 13px} details summary{padding:9px 0}
+}
+.mis .mk.indo::after,.aula.indo::after{content:"";position:absolute;right:-5px;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
+.aula{position:relative} .aula.indo::after{right:auto;left:20px;top:6px}
+.portaria form{display:grid;gap:10px;width:100%;margin-top:18px}
+.portaria input{width:100%;font:16px/1.2 var(--corpo);padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
+.portaria input::placeholder{color:rgba(255,255,255,.65)}
+.portaria button{font:700 16px/1 var(--corpo);padding:15px;border:0;border-radius:14px;background:#d9b65c;color:#07132a;cursor:pointer}
+.portaria .erro{color:#ffb4b4;font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<div class="abertura" id="abertura" hidden>
+  <span class="rotulo">CENTRAL PRESIDENCIAL</span>
+  <div class="meio"><div id="seloAbertura"></div><div class="palavra" id="abPalavra">Ordem</div></div>
+  <div class="numero" id="abNumero">000</div>
+  <div class="trilho"><i id="abTrilho"></i></div>
+</div>
+<div id="hdr" hidden>
+  <header class="palacio alto" id="palacio">
+    <div class="foto" id="foto"><img id="fotoA" alt=""><img id="fotoB" alt=""></div>
+    <div class="veu"></div>
+    <div class="faixa"></div>
+    <div class="cabeca"><span class="pilula" id="gerado"></span><span class="spacer"></span>
+      <button class="iconbtn" id="tema" title="Claro / escuro" aria-label="Trocar tema">◐</button>
+      <button class="iconbtn" id="recarregar">Atualizar</button></div>
+    <div id="seloTopo"></div>
+    <p class="saud" id="saud"></p>
+    <h1 id="nome">Indicadores da Central Presidencial</h1>
+    <p class="linha" id="linha"></p>
+    <div class="placa vidro" id="placa" hidden></div>
+    <svg class="colunas" id="colunas" aria-hidden="true"></svg>
+  </header>
+  <div class="barra" id="barra"><div class="dentro"><div class="mini" id="mini"></div><nav class="tabs" role="tablist" id="tabs"></nav></div></div>
+</div>
+<main class="wrap" id="app"><div class="lock"><div class="box"><p class="sub">Abrindo…</p></div></div></main>
+<footer class="rodape" id="rodape" hidden>
+  <div class="fio"></div>
+  <blockquote>“Deste Planalto Central, desta solidão que em breve se transformará em cérebro das altas decisões nacionais, lanço os olhos mais uma vez sobre o amanhã do meu país e antevejo esta alvorada com fé inquebrantável e uma confiança sem limites no seu grande destino.”</blockquote>
+  <p class="quem">Juscelino Kubitschek, 2 de outubro de 1956. A frase está gravada na parede dourada do hall do Palácio da Alvorada.</p>
+  <details><summary>De quem são as fotos</summary><ul id="creditos"></ul></details>
+</footer>
+<div id="tip" role="tooltip"></div>
+<script>
+"use strict";
+const PREVIA = /*PREVIA*/null;
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = (v, cent=false) => (v==null||isNaN(v)) ? "—" : "R$ " + Number(v).toLocaleString("pt-BR",{minimumFractionDigits:cent?2:0,maximumFractionDigits:cent?2:0});
+const DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
+const DIASL = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const MESESL = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function parseD(s){ if(!s) return null; if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d);} return new Date(s); }
+const ddmm = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}`;
+const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function diasEntre(a,b){ const x=new Date(a.getFullYear(),a.getMonth(),a.getDate()), y=new Date(b.getFullYear(),b.getMonth(),b.getDate()); return Math.round((y-x)/864e5); }
+function rotuloDia(d, hoje){ const n=diasEntre(hoje,d); if(n===0) return "Hoje"; if(n===1) return "Amanhã"; if(n===-1) return "Ontem"; return `${DIAS[d.getDay()]} ${ddmm(d)}`; }
+const pl = (n, um, muitos) => `${n} ${n===1?um:muitos}`;
+const SERIES = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7"];
+
+const NOME = "Indicadores da Central Presidencial";
+/* movimento: roda SEMPRE, mesmo com "menos movimento" ligado no Windows (o PC dele pede isso e ele quer ver o painel se
+   mexer, 07/12). Só ?parado=1 abre tudo parado, para foto automática da página. */
+const PARADO = /[?&]parado=1/.test(location.search) || !Element.prototype.animate;
+document.documentElement.classList.add(PARADO ? "parado" : "vivo");
+let ABERTO = PARADO;   /* a cortina da abertura já subiu? (antes disso nada do topo se anima) */
+
+/* tema: claro por padrão (pedido dele: nada de fundo preto); escuro só se ele escolher no botão */
+(function(){ let t=null; try{ t=localStorage.getItem("tema2"); }catch(e){} document.documentElement.setAttribute("data-theme", t||"light"); })();
+$("#tema").onclick = () => { const novo = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", novo); try{ localStorage.setItem("tema2", novo); }catch(e){} render(false); };
+$("#recarregar").onclick = () => location.reload();
+
+/* ---------------- o Palácio: coluna do Niemeyer, selo, colunata, fotos ---------------- */
+/* a coluna do Alvorada: fina no alto, abre em curva até a base */
+function espira(cx, base, w, h, t){ const top = base - h, f = n => +n.toFixed(2);
+  return `M${f(cx-t)},${f(top)}C${f(cx-t)},${f(top+h*.58)} ${f(cx-w*.2)},${f(top+h*.9)} ${f(cx-w/2)},${f(base)}L${f(cx+w/2)},${f(base)}C${f(cx+w*.2)},${f(top+h*.9)} ${f(cx+t)},${f(top+h*.58)} ${f(cx+t)},${f(top)}Z`; }
+function estrela(cx, cy, R, r){ let d = ""; for(let i=0;i<10;i++){ const a = -Math.PI/2 + i*Math.PI/5, q = i%2 ? r : R; d += (i?"L":"M") + (cx+q*Math.cos(a)).toFixed(2) + "," + (cy+q*Math.sin(a)).toFixed(2); } return d + "Z"; }
+let SELO_N = 0;
+function selo(){ const id = "anel" + (++SELO_N), tres = espira(100,118,34,56,1.2) + espira(66,118,34,42,1.1) + espira(134,118,34,42,1.1);
+  return `<svg class="selo" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor">
+    <circle class="tr" pathLength="1" cx="100" cy="100" r="96" stroke-width="2.2"/><circle class="tr" pathLength="1" cx="100" cy="100" r="89.5" stroke-width=".9"/><circle class="tr" pathLength="1" cx="100" cy="100" r="60" stroke-width=".9"/>
+    <path id="${id}" d="M32.5,120.4A70.5,70.5 0 0,1 167.5,79.6A70.5,70.5 0 0,1 32.5,120.4" stroke="none"/>
+    <text class="le" fill="currentColor" stroke="none" font-size="11.4" font-weight="600"><textPath href="#${id}" textLength="437" lengthAdjust="spacing">INDICADORES DA CENTRAL PRESIDENCIAL ✦ PALÁCIO DA ALVORADA ✦</textPath></text>
+    <g class="pr" fill="currentColor" stroke="none"><path d="${tres}"/><rect x="45" y="118" width="110" height="1.6"/>
+      <path d="${tres}" opacity=".3" transform="translate(0,172.7) scale(1,-.45)"/><path d="${estrela(100,50.5,5.6,2.3)}"/></g></svg>`; }
+$("#seloTopo").innerHTML = selo(); $("#seloAbertura").innerHTML = selo(); $("#mini").innerHTML = selo() + "<span>Central Presidencial</span>";
+
+/* a colunata no pé do topo: a página (da cor do mármore) sobe em colunas por cima da foto */
+function colunas(){
+  const svg = $("#colunas"), W = $("#palacio").clientWidth || innerWidth, mob = W < 700;
+  const n = Math.max(4, Math.round(W / (mob ? 78 : 138))), w = W / n, h = mob ? 60 : 106, pe = 12, H = h + pe;
+  let s = `<rect class="laje" x="0" y="0" width="${W}" height="1.5"/>`;
+  for(let i=0;i<n;i++) s += `<path class="co" style="animation-delay:${Math.round(Math.abs(i-(n-1)/2)*75)}ms" d="${espira(w*(i+.5), h, w+1, h, mob ? 1.1 : 1.7)}"/>`;
+  s += `<rect x="0" y="${h-1}" width="${W}" height="${pe+2}"/>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.innerHTML = s;
+}
+/* uma foto do palácio por aba; a nova aparece por cima da anterior */
+const FOTO = {resumo:["resumo","50% 44%"], agenda:["agenda","50% 22%"], dinheiro:["dinheiro","28% 50%"], areas:["areas","50% 50%"], pendencias:["pendencias","62% 60%"],
+  entregas:["entregas","30% 45%"], rotinas:["rotinas","50% 55%"], sistema:["sistema","62% 50%"], plano:["entregas","50% 45%"], estudos:["areas","50% 38%"], fundacao:["pendencias","50% 45%"], citacoes:["sistema","62% 50%"]};
+let fotoAtual = null, fotoLado = 0;
+function trocaFoto(k){
+  const [nome, foco] = FOTO[k] || FOTO.resumo, arq = "img/" + nome + (nome==="resumo" && innerWidth <= 700 ? "-m" : "") + ".webp";
+  if(arq === fotoAtual) return; fotoAtual = arq;
+  const imgs = [$("#fotoA"), $("#fotoB")]; fotoLado ^= 1; const novo = imgs[fotoLado], velho = imgs[fotoLado ^ 1];
+  novo.style.setProperty("--foco", foco);
+  novo.onload = () => { if(fotoAtual !== arq) return; novo.classList.add("on"); velho.classList.remove("on"); };
+  novo.src = arq; if(novo.complete && novo.naturalWidth) novo.onload();
+}
+/* conta de zero até o valor (R$ 12.345, 34%, 7): só mexe no primeiro texto com número e devolve o texto exato no fim */
+function conta(el, atraso=0){
+  if(PARADO) return;
+  const no = [...el.childNodes].find(n => n.nodeType===3 && /\d/.test(n.nodeValue)); if(!no) return;
+  const m = no.nodeValue.match(/^(\s*(?:R\$\s?)?)(\d{1,3}(?:\.\d{3})*)(,\d+)?(?!\d)([\s\S]*)$/); if(!m || /^h/.test(m[4])) return;
+  const fim = no.nodeValue, alvo = +(m[2].replace(/\./g,"") + (m[3]||"").replace(",",".")), dec = m[3] ? m[3].length-1 : 0;
+  if(!(alvo > 0)) return;
+  const fmt = v => m[1] + v.toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec}) + m[4];
+  no.nodeValue = fmt(0); const t0 = performance.now() + atraso, dur = 1200;
+  const passo = t => { if(!no.parentNode) return; const k = Math.min(1, Math.max(0,(t-t0)/dur));
+    no.nodeValue = k>=1 ? fim : fmt(alvo*(1-Math.pow(1-k,4))); if(k<1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+/* a luz que segue o mouse nos cartões */
+if(matchMedia("(hover: hover) and (pointer: fine)").matches) document.addEventListener("pointermove", e => {
+  const c = e.target.closest && e.target.closest(".card, .placa button"); if(!c) return; const r = c.getBoundingClientRect();
+  c.style.setProperty("--x", (e.clientX-r.left)+"px"); c.style.setProperty("--y", (e.clientY-r.top)+"px"); }, {passive:true});
+/* a foto anda mais devagar que a página e as abas ganham sombra quando prendem no alto */
+{ let marcado = false; const rolar = () => { marcado = false; const P = $("#palacio"), y = scrollY, alt = P.offsetHeight;
+    $("#barra").classList.toggle("presa", alt > 0 && y > alt - 2);
+    if(!PARADO && y < alt + 50) $("#foto").style.setProperty("--py", (y*.24).toFixed(1) + "px"); };
+  addEventListener("scroll", () => { if(!marcado){ marcado = true; requestAnimationFrame(rolar); } }, {passive:true}); }
+
+const TIP = $("#tip");
+function tipShow(html, x, y){ TIP.innerHTML = html; TIP.style.opacity = 1; const r = TIP.getBoundingClientRect(); let L = x+14, T = y+14;
+  if(L + r.width > innerWidth-8) L = x - r.width - 14; if(T + r.height > innerHeight-8) T = y - r.height - 14;
+  TIP.style.left = Math.max(8,L)+"px"; TIP.style.top = Math.max(8,T)+"px"; }
+function tipHide(){ TIP.style.opacity = 0; }
+function hover(el, fn){ el.addEventListener("pointermove", e => tipShow(fn(), e.clientX, e.clientY)); el.addEventListener("pointerleave", tipHide); el.addEventListener("pointerdown", e => tipShow(fn(), e.clientX, e.clientY)); }
+addEventListener("scroll", tipHide, {passive:true});
+
+let CHAVE_B = null;
+/* No iPhone o ícone da tela de início tem memória separada da do Safari: se a chave sair do endereço, o ícone abre trancado.
+   Então, no Safari do iPhone, ela fica no endereço (depois do #, que não vai para servidor nenhum) para o "Adicionar à Tela
+   de Início" levar junto. Nos outros aparelhos ela sai do endereço, como sempre. */
+const IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const NO_ICONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+function b64u(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s), c=>c.charCodeAt(0)); }
+async function carregar(){
+  if(PREVIA) return PREVIA;
+  /* a do endereço primeiro; se ela não abrir (ícone antigo, com a chave que já foi trocada), a que o aparelho guardou */
+  const m = location.hash.match(/k=([A-Za-z0-9_-]+)/), chaves = m ? [m[1]] : [];
+  try{ const g = localStorage.getItem("chave"); if(g && !chaves.includes(g)) chaves.push(g); }catch(e){}
+  if(!chaves.length) throw {trancado:true};
+  const r = await fetch("dados.json?t=" + Date.now(), {cache:"no-store"});
+  if(!r.ok) throw new Error("não achei os dados (" + r.status + ")");
+  const p = await r.json(); let bruto = null, k = null;
+  for(const c of chaves){ try{ const b = b64u(c), chave = await crypto.subtle.importKey("raw", b, "AES-GCM", false, ["decrypt"]);
+    bruto = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64u(p.iv)}, chave, b64u(p.ct)); k = c; CHAVE_B = b; break; }catch(e){} }   /* a mesma chave tranca as marcas (função mandaMarca) */
+  if(!k){ try{ localStorage.removeItem("chave"); }catch(_){} history.replaceState(null, "", location.pathname); throw {trancado:true, errada:true}; }
+  try{ localStorage.setItem("chave", k); }catch(e){}
+  if(IPHONE && !NO_ICONE){ if(location.hash !== "#k=" + k || location.search) history.replaceState(history.state, "", location.pathname + "#k=" + k); }
+  else if(m) history.replaceState(null, "", location.pathname + location.search);
+  const txt = await new Response(new Blob([bruto]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
+  return JSON.parse(txt);
+}
+
+/* ---------------- gráficos ---------------- */
+function niceMax(v){ if(v<=0) return 1; const e=Math.pow(10,Math.floor(Math.log10(v))); const f=v/e; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e; }
+function fmtN(v){ return Math.abs(v)>=1000 ? (v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil" : v.toLocaleString("pt-BR",{maximumFractionDigits:2}); }
+function roundTop(x,y,w,h,r){ if(h<=0) return ""; r=Math.max(0,Math.min(r,h)); return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function roundRight(x,y,w,h,r){ r=Math.min(r,w,h/2); return `M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`; }
+function barras(el, linhas, series, o={}){
+  const W = el.clientWidth || 600, H = o.h || 200, plf = o.pl ?? 34, pr = 6, pt = 10, pb = 24;
+  const tot = linhas.map(l => l.vals.reduce((a,b)=>a+b,0)); const max = niceMax(Math.max(o.ref||0, ...tot, 0.0001));
+  const iw = W-plf-pr, ih = H-pt-pb, n = linhas.length, slot = iw/n, bw = Math.max(2, Math.min(30, slot*0.66));
+  const y = v => pt + ih - v/max*ih;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||"barras")}">`;
+  for(let i=0;i<=4;i++){ const v=max*i/4, yy=y(v); s+=`<line x1="${plf}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--${i?"grid":"axis"})"/>`;
+    if(i%2===0) s+=`<text x="${plf-6}" y="${yy+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${o.fmt?o.fmt(v):fmtN(v)}</text>`; }
+  const every = Math.ceil(n / Math.max(1, Math.floor(iw/52)));
+  linhas.forEach((l,i) => { const cx = plf + slot*i + slot/2; let base = 0;
+    const ult = l.vals.map((x,k)=>x>0?k:-1).filter(k=>k>=0).pop();
+    l.vals.forEach((v,j) => { if(v<=0) return; const y0=y(base), y1=y(base+v); const h=Math.max(0,y0-y1-(base>0?2:0));
+      const cor = l.cor || series[j].cor;
+      const at = ` class="cresce" style="animation-delay:${Math.min(900, i*22)}ms"`;
+      s += j===ult ? `<path${at} d="${roundTop(cx-bw/2, y1, bw, h, Math.min(4,bw/2,h))}" fill="${cor}"/>` : `<rect${at} x="${cx-bw/2}" y="${y1}" width="${bw}" height="${h}" fill="${cor}"/>`; base += v; });
+    if(i % every === 0) s += `<text x="${cx}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(l.label)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${plf+slot*i}" y="${pt}" width="${slot}" height="${ih}" fill="transparent"/>`; });
+  if(o.ref){ const yy=y(o.ref); s+=`<line x1="${plf}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${plf+4}" y="${yy-6}" text-anchor="start" font-size="11" font-weight="600" fill="var(--crit)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${esc(o.refLabel||"")}</text>`; }
+  s += `</svg>`; el.innerHTML = s;
+  el.querySelectorAll(".hit").forEach(r => { const l = linhas[+r.dataset.i];
+    hover(r, () => l.tip || `<b>${esc(l.label)}</b><br>` + series.map((se,j)=>l.vals[j]>0?`<span class="dot" style="background:${se.cor}"></span> ${esc(se.nome)}: ${o.fmt?o.fmt(l.vals[j]):fmtN(l.vals[j])}`:"").filter(Boolean).join("<br>"));
+    r.addEventListener("pointerenter", () => r.setAttribute("fill","var(--wash)")); r.addEventListener("pointerleave", () => r.setAttribute("fill","transparent")); });
+}
+function hbarras(el, itens, o={}){
+  if(!itens.length){ el.innerHTML = `<div class="empty">Nada para mostrar.</div>`; return; }
+  const W = el.clientWidth || 500, rh = 30, lw = Math.min(170, W*0.42), H = itens.length*rh + 4;
+  const max = Math.max(...itens.map(i=>i.valor), 0.0001), maxc = Math.max(8, Math.floor((lw-10)/7));
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||"barras")}">`;
+  itens.forEach((it,i) => { const y=i*rh+3, bw=Math.max(3,(W-lw-78)*it.valor/max);
+    s += `<text x="${lw-10}" y="${y+17}" text-anchor="end" font-size="12.5" fill="var(--ink2)">${esc(it.nome.length>maxc?it.nome.slice(0,maxc-1)+"…":it.nome)}</text>`;
+    s += `<path class="cresceh" style="animation-delay:${Math.min(900, i*55)}ms" d="${roundRight(lw, y+5, bw, rh-12, 5)}" fill="${it.cor||"var(--s1)"}"/>`;
+    s += `<text x="${lw+bw+7}" y="${y+17}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(o.fmt?o.fmt(it.valor):fmtN(it.valor))}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/>`; });
+  s += `</svg>`; el.innerHTML = s;
+  el.querySelectorAll(".hit").forEach(r => { const it = itens[+r.dataset.i]; hover(r, () => it.tip || `<b>${esc(it.nome)}</b><br>${esc(o.fmt?o.fmt(it.valor):fmtN(it.valor))}`);
+    if(o.onclick){ r.style.cursor="pointer"; r.addEventListener("click", () => o.onclick(it)); } });
+}
+/* rosca: fatias por valor, total no meio e legenda ao lado (aba Dinheiro, 13/12/2026) */
+function rosca(el, itens, o={}){
+  itens = itens.filter(i => i.valor > 0); const tot = itens.reduce((a,b)=>a+b.valor,0);
+  if(!tot){ el.innerHTML = `<div class="empty">Nada para mostrar.</div>`; return; }
+  const R = 78, r = 50, C = 90, p = (a,rr) => `${(C+rr*Math.cos(a)).toFixed(2)},${(C+rr*Math.sin(a)).toFixed(2)}`;
+  let a0 = -Math.PI/2, s = `<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="${esc(o.aria||"rosca")}">`;
+  itens.forEach((it,i) => { const a1 = a0 + Math.min(it.valor/tot*Math.PI*2, Math.PI*2-0.0005), g = a1-a0 > Math.PI ? 1 : 0;
+    s += `<path class="fatia some" style="animation-delay:${200+i*90}ms" data-i="${i}" d="M${p(a0,R)}A${R},${R} 0 ${g} 1 ${p(a1,R)}L${p(a1,r)}A${r},${r} 0 ${g} 0 ${p(a0,r)}Z" fill="${it.cor}" stroke="var(--card)" stroke-width="2"/>`; a0 = a1; });
+  s += `<text x="90" y="84" text-anchor="middle" font-size="11.5" fill="var(--muted)">${esc(o.centro||"total")}</text><text x="90" y="106" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${esc(brl(tot))}</text></svg>`;
+  el.innerHTML = `<div class="rosca">${s}<div class="legend">${itens.map(it=>`<span><i style="background:${it.cor}"></i>${esc(it.nome)} <b>${brl(it.valor)}</b>&nbsp;· ${Math.round(it.valor/tot*100)}%</span>`).join("")}</div></div>`;
+  el.querySelectorAll(".fatia").forEach(f => { const it = itens[+f.dataset.i]; hover(f, () => `<b>${esc(it.nome)}</b><br>${brl(it.valor)} · ${Math.round(it.valor/tot*100)}%`); });
+}
+/* barras lado a lado (ex.: entrou × saiu por mês). series = [{nome, cor}], linhas = [{label, vals:[...]}] */
+function grupos(el, linhas, series, o={}){
+  const W = el.clientWidth || 600, H = o.h || 220, plf = 46, pr = 6, pt = 12, pb = 26, k = series.length;
+  const max = niceMax(Math.max(...linhas.flatMap(l => l.vals), 0.0001)), iw = W-plf-pr, ih = H-pt-pb, slot = iw/Math.max(1,linhas.length);
+  const bw = Math.max(4, Math.min(34, slot*0.78/k)), y = v => pt + ih - Math.max(0,v)/max*ih;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||"barras")}">`;
+  for(let i=0;i<=4;i++){ const v = max*i/4; s += `<line x1="${plf}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${i?"grid":"axis"})"/>`; if(i%2===0) s += `<text x="${plf-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${fmtN(v)}</text>`; }
+  linhas.forEach((l,i) => { const x0 = plf + slot*i + (slot - bw*k - 3*(k-1))/2;
+    l.vals.forEach((v,j) => { if(v > 0) s += `<path class="cresce" style="animation-delay:${Math.min(900, i*60+j*30)}ms" d="${roundTop(x0+j*(bw+3), y(v), bw, y(0)-y(v), Math.min(4,bw/2))}" fill="${series[j].cor}"/>`; });
+    s += `<text x="${plf+slot*i+slot/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(l.label)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${plf+slot*i}" y="${pt}" width="${slot}" height="${ih}" fill="transparent"/>`; });
+  el.innerHTML = s + `</svg>`;
+  el.querySelectorAll(".hit").forEach(r => { const l = linhas[+r.dataset.i];
+    hover(r, () => l.tip || `<b>${esc(l.label)}</b><br>` + series.map((se,j)=>`<span class="dot" style="background:${se.cor}"></span> ${esc(se.nome)}: ${brl(l.vals[j])}`).join("<br>"));
+    r.addEventListener("pointerenter", () => r.setAttribute("fill","var(--wash)")); r.addEventListener("pointerleave", () => r.setAttribute("fill","transparent")); });
+}
+function linha(el, pts, o={}){
+  if(pts.length < 2){ el.innerHTML = `<div class="empty">Poucos pontos ainda: o gráfico enche sozinho, um ponto por dia.</div>`; return; }
+  const W = el.clientWidth || 600, H = o.h || 170, plf = 50, pr = 12, pt = 12, pb = 24;
+  const xs = pts.map(p=>+p.x), ys = pts.map(p=>p.y); const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const padY = (y1-y0)*0.25 || Math.abs(y1)*0.05 || 1; y0 -= padY; y1 += padY;
+  const X = v => plf + (v-x0)/(x1-x0||1)*(W-plf-pr), Y = v => pt + (1-(v-y0)/(y1-y0))*(H-pt-pb);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||"linha")}">`;
+  for(let i=0;i<=2;i++){ const v=y0+(y1-y0)*i/2, yy=Y(v); s+=`<line x1="${plf}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/><text x="${plf-6}" y="${yy+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${fmtN(Math.round(v))}</text>`; }
+  const d = pts.map((p,i)=>`${i?"L":"M"}${X(+p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
+  s += `<path class="some" d="${d}L${X(+pts[pts.length-1].x)},${H-pb}L${X(+pts[0].x)},${H-pb}Z" fill="var(--s1)" opacity=".08"/>`;
+  if(o.zero && y0 < 0 && y1 > 0) s += `<line x1="${plf}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-pr-4}" y="${Y(0)-6}" text-anchor="end" font-size="11" font-weight="600" fill="var(--crit)" stroke="var(--card)" stroke-width="3" paint-order="stroke">zero</text>`;
+  s += `<path class="traco" pathLength="1" d="${d}" fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(p => s += `<circle class="ponto" cx="${X(+p.x)}" cy="${Y(p.y)}" r="3.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"/>`);
+  [pts[0], pts[pts.length-1]].forEach((p,i) => s += `<text x="${X(+p.x)}" y="${H-7}" text-anchor="${i?"end":"start"}" font-size="10.5" fill="var(--muted)">${(o.rotX||ddmm)(p.x)}</text>`);
+  s += `<line class="cx" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--axis)" opacity="0"/><circle class="cd" r="5" fill="var(--s1)" stroke="var(--card)" stroke-width="2" opacity="0"/>`;
+  s += `<rect class="hit" x="${plf}" y="0" width="${W-plf-pr}" height="${H}" fill="transparent"/></svg>`; el.innerHTML = s;
+  const hit = $(".hit", el), cx = $(".cx", el), cd = $(".cd", el), svg = $("svg", el);
+  const mv = e => { const b = svg.getBoundingClientRect(); const mx = (e.clientX-b.left)*(W/b.width); let p=pts[0]; pts.forEach(q=>{ if(Math.abs(X(+q.x)-mx) < Math.abs(X(+p.x)-mx)) p=q; });
+    const xx=X(+p.x); cx.setAttribute("x1",xx); cx.setAttribute("x2",xx); cx.setAttribute("opacity",1); cd.setAttribute("cx",xx); cd.setAttribute("cy",Y(p.y)); cd.setAttribute("opacity",1);
+    tipShow(`<b>${(o.rotX||ddmm)(p.x)}</b><br>${esc(o.fmt?o.fmt(p.y):fmtN(p.y))}`, e.clientX, e.clientY); };
+  hit.addEventListener("pointermove", mv); hit.addEventListener("pointerdown", mv);
+  hit.addEventListener("pointerleave", () => { cx.setAttribute("opacity",0); cd.setAttribute("opacity",0); tipHide(); });
+}
+
+/* ---------------- ícones e status ---------------- */
+const IC = {
+  dinheiro:'<path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>',
+  agenda:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  areas:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  pend:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  entregas:'<path d="M4 12l5 5L20 6"/>',
+  rotinas:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+  gasto:'<path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/>',
+  conta:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  ia:'<path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/>',
+  plano:'<path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>'
+};
+const COR_T = {dinheiro:"var(--s3)", agenda:"var(--s1)", areas:"var(--s7)", pend:"var(--s2)", entregas:"var(--s6)", rotinas:"var(--s1)", gasto:"var(--s4)", conta:"var(--s8)", ia:"var(--s5)", plano:"var(--ouro)"};
+function icone(k){ return `<span class="ic" style="background:color-mix(in srgb,${COR_T[k]} 14%,transparent);color:${COR_T[k]}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></span>`; }
+const SVG_ST = {good:'<path d="M5 12l5 5 9-10"/>', warn:'<path d="M12 7v6M12 17h.01"/>', crit:'<path d="M12 6v8M12 18h.01"/>', info:'<path d="M12 11v6M12 7h.01"/>', mute:'<path d="M8 12h8"/>'};
+function chip(tipo, txt){ return `<span class="chip ${tipo}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">${SVG_ST[tipo]}</svg>${esc(txt)}</span>`; }
+
+/* ---------------- estado e abas ---------------- */
+let D = null, ABA = "resumo";
+const ESTADO = { pendArea:null, entArea:null, entBusca:"", agRep:true, calBase:null };
+try{ const a = localStorage.getItem("aba2"); if(a) ABA = a; }catch(e){}
+{ const qa = new URLSearchParams(location.search).get("aba"); if(qa) ABA = qa; }
+/* 13/12/2026, ordem dele no Agenda: "eu não mexo nessas áreas, remova elas" (Áreas, Pendências, Entregas, Rotinas, Sistema) */
+/* 15/12/2026, ele no terminal: o Plano 2027 é o centro do ano; a aba Plano vem logo depois do Resumo */
+/* 22/12/2026, ele no terminal: "Tira a aba de links, tá uma bosta". O Google Agenda e o Asaas viraram um botão no alto
+   das abas Agenda e Dinheiro (atalhoDe); o resto foi para PODE APAGAR/FERRAMENTAS/painel-visual (aba Links, 22-12-2026). */
+const ABAS = [["resumo","Resumo"],["plano","Plano"],["estudos","Estudos"],["agenda","Agenda"],["fundacao","Fundação"],["dinheiro","Dinheiro"],["citacoes","Citações"]];
+if(!ABAS.some(a => a[0]===ABA)) ABA = "resumo";   /* link ou aparelho que guardou uma aba que saiu abre no Resumo */
+function irPara(k){ ABA = k; try{ localStorage.setItem("aba2", ABA); }catch(e){} render(); scrollTo({top:0}); }
+let COR = null, FX = null;
+function corArea(){ const hoje = new Date(), c = {};
+  D.entregas.forEach(e => { if(diasEntre(parseD(e.data), hoje) <= 30) c[e.area] = (c[e.area]||0)+1; });
+  const mapa = {}; Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,7).forEach(([a],i) => mapa[a] = `var(${SERIES[i]})`);
+  return a => mapa[a] || "var(--other)"; }
+function tabs(){
+  const n = {pendencias: FX.pend.dele.length};
+  $("#tabs").innerHTML = ABAS.map(([k,t]) => `<button role="tab" aria-selected="${k===ABA}" data-k="${k}">${t}${n[k]!=null?`<span class="n">${n[k]}</span>`:""}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => irPara(b.dataset.k));
+  const nav = $("#tabs"), sel = nav.querySelector('[aria-selected="true"]');   /* a aba escolhida fica à vista no celular */
+  if(sel) nav.scrollLeft = sel.offsetLeft - (nav.clientWidth - sel.offsetWidth)/2;
+}
+/* animar=true: a aba acabou de abrir (os blocos entram em escadinha, os números contam, os gráficos crescem).
+   animar=false: só redesenha (troca de tema, tela que mudou de largura), sem repetir o movimento. */
+function render(animar=true){
+  if(!D) return; COR = corArea(); FX = fatos(); tabs();
+  const g = parseD(D.gerado); $("#gerado").textContent = `Atualizado ${rotuloDia(g, new Date()).toLowerCase()} às ${hhmm(g)}`;
+  const mexe = animar && !PARADO && ABERTO;
+  const app = $("#app"); app.innerHTML = ""; app.classList.toggle("anima", mexe);
+  ({resumo:vResumo, plano:vPlano, estudos:vEstudos, agenda:vAgenda, fundacao:vFundacao, dinheiro:vDinheiro, citacoes:vCitacoes}[ABA] || vResumo)(app);
+  app.querySelectorAll(".clamp").forEach(c => c.onclick = e => { e.stopPropagation(); c.classList.toggle("open"); });
+  topo(app); rodape();
+  if(mexe){ animaTopo(60); entradas(app, 260); }
+}
+/* o título e a linha de cada aba sobem para o topo, por cima da foto do palácio */
+function topo(app){
+  const h1 = app.querySelector(":scope > h1"), sub = app.querySelector(":scope > p.sub");
+  const t = h1 ? h1.textContent : "", s = sub ? sub.textContent : ""; if(h1) h1.remove(); if(sub) sub.remove();
+  const resumo = ABA==="resumo" || !ABAS.some(a => a[0]===ABA), P = $("#palacio");
+  P.classList.toggle("alto", resumo); P.classList.toggle("baixo", !resumo); P.classList.toggle("forte", ABA==="dinheiro");
+  $("#saud").textContent = resumo ? t : NOME; $("#nome").textContent = resumo ? NOME : t; $("#linha").textContent = s;
+  placa(resumo); trocaFoto(resumo ? "resumo" : ABA);
+}
+/* os quatro números do dia, na placa de vidro do topo (só no Resumo) */
+const COR_PLACA = {good:"#48e08a", warn:"#ffc940", crit:"#ff7a7a", info:"#d9b65c", mute:"#aab3c5"};
+function placa(mostra){
+  const el = $("#placa"); el.hidden = !mostra; if(!mostra) return; const F = FX, nc = F.contas.prox7.length, nh = F.agenda.hojeEv.length;
+  const P = planoOk(), X = P ? planoDia(P) : null;
+  const itens = [X ? [X.H.respondeu ? `${X.f}/${X.n}` : String(X.n), X.H.respondeu ? "missões feitas hoje" : X.n===1 ? "missão do plano hoje" : "missões do plano hoje", X.st[0]==="mute" ? "info" : X.st[0], "plano"]
+                   : [String(nc), nc===1 ? "conta em 7 dias" : "contas em 7 dias", "info", "dinheiro"],
+    [brl(F.pat.atual), "patrimônio líquido", F.pat.st[0], "dinheiro"], [brl(F.gasto.mes ? F.gasto.mes.gasto : null), "saiu em " + (F.gasto.mesNome || "este mês"), F.gasto.st[0], "dinheiro"],
+    [String(nh), nh===1 ? "compromisso hoje" : "compromissos hoje", "info", "agenda"]];
+  el.innerHTML = itens.map(([v,r,st,a]) => `<button type="button" data-a="${a}"><b>${esc(v)}</b><span><i style="background:${COR_PLACA[st]||COR_PLACA.info}"></i>${esc(r)}</span></button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => irPara(b.dataset.a));
+}
+/* o topo entra: o título sai do desfoque palavra por palavra, o resto sobe em escadinha e os números contam */
+function animaTopo(base=0){
+  const nome = $("#nome"), txt = nome.textContent.trim(); nome.setAttribute("aria-label", txt); nome.textContent = "";
+  txt.split(/\s+/).forEach((p, i, todas) => { const sp = document.createElement("span"); sp.className = "bt"; sp.setAttribute("aria-hidden","true"); sp.textContent = p; nome.appendChild(sp);
+    if(i < todas.length-1) nome.appendChild(document.createTextNode(" "));
+    sp.animate([{filter:"blur(12px)", opacity:0, transform:"translateY(46px)"}, {filter:"blur(5px)", opacity:.5, transform:"translateY(-5px)"}, {filter:"blur(0px)", opacity:1, transform:"translateY(0)"}],
+      {duration:800, delay: base + 180 + i*130, easing:"ease-out", fill:"backwards"}); });
+  const palavras = txt.split(/\s+/).length, depois = base + 180 + palavras*130;
+  [["#seloTopo", base], ["#saud", base + 90], ["#linha", depois + 60], ["#placa", depois + 200]].forEach(([q, at]) => { const el = $(q); if(!el || el.hidden) return;
+    el.animate([{filter:"blur(10px)", opacity:0, transform:"translateY(22px)"}, {filter:"blur(0px)", opacity:1, transform:"translateY(0)"}], {duration:700, delay:at, easing:"cubic-bezier(.22,1,.36,1)", fill:"backwards"}); });
+  if(!$("#placa").hidden) $("#placa").querySelectorAll("b").forEach((b, i) => conta(b, depois + 320 + i*120));
+}
+/* os blocos da aba entram em escadinha saindo do desfoque; o que está abaixo da tela espera a rolagem chegar */
+function entradas(app, base=0){
+  const alvos = [...app.querySelectorAll(":scope > .card, :scope > .grid > .card, :scope > .grid > .grid > .card, :scope > .sectitle")];
+  const toca = (el, atraso) => { el.classList.remove("aguarda");
+    el.animate([{opacity:0, filter:"blur(10px)", transform:"translateY(28px)"}, {opacity:1, filter:"blur(0px)", transform:"translateY(0)"}], {duration:720, delay:atraso, easing:"cubic-bezier(.22,1,.36,1)", fill:"backwards"});
+    el.querySelectorAll(".num, .big, .v").forEach(n => { if(!n.closest(".cal")) conta(n, atraso + 160); }); };
+  const olho = "IntersectionObserver" in window ? new IntersectionObserver(vs => { let j = 0; vs.forEach(v => { if(!v.isIntersecting) return; olho.unobserve(v.target); toca(v.target, 90*j++); }); }, {threshold:.06}) : null;
+  let k = 0; alvos.forEach(el => { if(!olho || el.getBoundingClientRect().top < innerHeight*.97) toca(el, base + 85*k++); else { el.classList.add("aguarda"); olho.observe(el); } });
+}
+/* rodapé: aparece com os dados; os créditos das fotos vêm do gerar.py (fotos.py) */
+function rodape(){
+  $("#rodape").hidden = false; const ul = $("#creditos"); if(ul.childElementCount) return;
+  const f = D.fotos || [];
+  ul.innerHTML = f.length ? f.map(x => `<li>${esc(x.mostra)}: ${esc(x.autor)}${x.licenca ? " (" + esc(x.licenca) + ")" : ""}</li>`).join("") + `<li>Todas do Wikimedia Commons, recortadas para caber aqui.</li>` : `<li>Fotos do Palácio da Alvorada: Wikimedia Commons.</li>`;
+}
+/* só redesenha quando a LARGURA muda: no celular a barra do navegador some e volta ao rolar, e isso não é motivo para
+   refazer a tela (antes refazia e fechava o que estava aberto) */
+let rz, LARG = innerWidth; addEventListener("resize", () => { if(innerWidth === LARG) return; LARG = innerWidth; clearTimeout(rz);
+  rz = setTimeout(() => { colunas(); fotoAtual = null; render(false); }, 150); });
+function card(html, cls=""){ const d = document.createElement("section"); d.className = "card " + cls; d.innerHTML = html; return d; }
+function faixa(app, itens){ app.insertAdjacentHTML("beforeend", `<div class="grid g3" style="margin-bottom:14px">${itens.map(([t,v,s])=>`<div class="card stat"><div class="lab">${esc(t)}</div><div class="v">${v}</div>${s?`<div class="meta">${s}</div>`:""}</div>`).join("")}</div>`); }
+
+/* ---------------- FATOS: frases calculadas dos dados, sem opinião ---------------- */
+function eventos(){ return ((D.agenda && D.agenda.eventos) || []).map(e => ({...e, d: parseD(e.ini), f: parseD(e.fim)})).filter(e => e.d); }
+function eventosFuturos(){ const agora = new Date(), h0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  return eventos().filter(e => e.dia_todo ? e.f > h0 : ((e.f||e.d) >= agora)); }
+const ehPag = e => /R\$|pagar|parcela|fatura|boleto/i.test(e.titulo);
+const ehAuto = e => /mensagem automática/i.test(e.titulo);
+const ehFund = e => /funda[cç][aã]o|logos|n[uú]cleo|tert[uú]lia|setor juvenil|caminhos do mundo|expans[aã]o|plen[aá]ria/i.test(e.titulo) && !ehPag(e);
+const tipoEv = e => ehPag(e) ? "pay" : ehFund(e) ? "fund" : e.repete ? "rep" : "";
+function horaEvt(e){ return e.dia_todo ? "dia todo" : hhmm(e.d); }
+const deleP = p => /rodrigo|depende dele|esperando ele|\bdele\b|usuário|ele responde|ele aprova|ele decide|ele passa|ele mandar/i.test(p.quem + " " + p.texto.slice(-90));
+function bonito(t){ return String(t).toLowerCase().replace(/(^|\s)\S/g, s=>s.toUpperCase()).replace(/ (Da|De|E|Do) /g, s=>s.toLowerCase())
+  .replace(/(^|\s)Ia(?=\s|$)/g,"$1IA").replace(/(^|\s)Rcm(?=\s|$)/g,"$1RCM").replace(/Whatsapp/g,"WhatsApp").replace(/\(Antigas\)/,"(antigas)"); }
+const rot = t => bonito(t);
+/* áreas de trabalho: só estas contam como "parada" (vida pessoal, RCM e ferramentas não são frentes de trabalho daqui) */
+const FORA_DO_RITMO = ["PESSOAL","WHATSAPP PESSOAL","AGENDA PESSOAL","RCM","FERRAMENTAS E ACESSOS"];
+const acompanha = a => !a.pausada && !FORA_DO_RITMO.includes(a.nome.split(" (")[0].toUpperCase());
+function statusRotina(r){
+  if(r.estado === "Disabled") return ["Desligada","mute"];
+  if(r.estado === "Running") return ["Rodando agora","info"];
+  if(!r.prox && r.gatilhos.length && r.gatilhos.every(g => g.tipo==="Time" && !g.rep)) return ["Já rodou","mute"];
+  if(r.ult && r.res !== 0 && r.res !== 267009 && r.res !== 267011) return ["Erro na última","crit"];
+  return ["Ligada","good"];
+}
+function fatos(){
+  const F = {}, agora = new Date(), f = D.financas || {}, pv = f.painel || {};
+  const hist = Object.entries(f.pl_hist||{}).map(([k,v]) => ({x:parseD(k), y:v})).sort((a,b)=>a.x-b.x);
+  const atual = pv["PATRIMÔNIO LÍQUIDO"] ?? (hist.length ? hist[hist.length-1].y : null);
+  let ref = null; if(hist.length > 1){ const alvo = new Date(agora); alvo.setDate(alvo.getDate()-30);
+    ref = hist.slice(0,-1).reduce((b,p) => Math.abs(p.x-alvo) < Math.abs(b.x-alvo) ? p : b); }
+  const dl = ref && atual!=null ? atual - ref.y : null;
+  F.pat = {atual, ref, dl, hist,
+    head: dl==null ? `Seu patrimônio líquido é ${brl(atual)}` : Math.abs(dl) < 1 ? `Seu patrimônio está igual ao de ${ddmm(ref.x)}` : `Seu patrimônio ${dl<0?"caiu":"subiu"} ${brl(Math.abs(dl))} desde ${ddmm(ref.x)}`,
+    det: dl==null ? "A comparação aparece quando houver mais dias registrados." : `Era ${brl(ref.y)} em ${ddmm(ref.x)}; hoje é ${brl(atual)} (${dl>=0?"+":""}${(dl/Math.abs(ref.y)*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}%).`,
+    st: dl==null ? ["info","sem comparação"] : dl < -1 ? ["warn","caindo"] : dl > 1 ? ["good","subindo"] : ["mute","estável"]};
+  // gasto do MÊS (13/12/2026, ordem dele: "não precisamos ter mais um limite semanal de gasto"); compara o gasto por dia
+  // deste mês com a média por dia dos meses fechados
+  const an = f.analise || {}, ms = an.meses || [], mA = ms[ms.length-1], comp = ms.filter(m => m.completo);
+  const pdC = comp.length ? comp.reduce((a,m)=>a+m.por_dia,0)/comp.length : null;
+  const fimL = an.periodo ? parseD(an.periodo.fim) : null, semExtrato = !!(fimL && diasEntre(fimL, agora) > 4);
+  const mesNome = mA ? MESESL[+mA.mes.slice(5)-1] : "";
+  F.gasto = {mes: mA, pdC, semExtrato, mesNome, an,
+    head: mA ? `Em ${mesNome} saíram ${brl(mA.gasto)}: ${brl(mA.por_dia)} por dia` : "Sem lançamentos na planilha",
+    det: mA ? (pdC ? `A média por dia dos meses fechados é ${brl(pdC)}.` : "") + (fimL ? ` Lançado até ${ddmm(fimL)}.` : "") : "",
+    st: !mA || !pdC ? ["info","—"] : mA.por_dia > pdC*1.1 ? ["warn","acima da média"] : mA.por_dia < pdC*0.9 ? ["good","abaixo da média"] : ["info","na média"]};
+  const fut = eventosFuturos(), hojeEv = fut.filter(e => diasEntre(agora,e.d)===0 && !ehAuto(e));
+  const emCurso = fut.find(e => !ehAuto(e) && e.dia_todo && diasEntre(agora, e.d) < 0);  /* viagem de vários dias que já começou */
+  const prox = fut.filter(e => !ehAuto(e) && !(e.dia_todo && ehPag(e)) && !(e.dia_todo && diasEntre(agora, e.d) < 0))[0];
+  const sem7 = fut.filter(e => diasEntre(agora,e.d) <= 6 && !ehAuto(e));
+  F.agenda = {hojeEv, prox, sem7, emCurso,
+    head: hojeEv.length ? `Hoje você tem ${pl(hojeEv.length,"compromisso","compromissos")}` : "Hoje você não tem mais compromissos",
+    det: [emCurso ? `Em curso: ${emCurso.titulo}, até ${ddmm(new Date(emCurso.f - 864e5))}.` : "", prox ? `Próximo: ${prox.titulo} · ${rotuloDia(prox.d,agora).toLowerCase()}, ${horaEvt(prox)}.` : emCurso ? "" : "Nada marcado nos próximos dias."].filter(Boolean).join(" "),
+    st: ["info", `${pl(sem7.length,"item","itens")} em 7 dias`]};
+  const h0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const ab = (f.abertos||[]).filter(x => x.data && !/receber/i.test(x.tipo));
+  const venc = ab.filter(x => parseD(x.data) < h0), prox7 = ab.filter(x => { const d = diasEntre(agora, parseD(x.data)); return d>=0 && d<=6; });
+  const s7 = prox7.reduce((a,b)=>a+b.valor,0), sv = venc.reduce((a,b)=>a+b.valor,0);
+  F.contas = {venc, prox7, s7, sv,
+    head: prox7.length ? `Nos próximos 7 dias vencem ${pl(prox7.length,"conta","contas")}: ${brl(s7)}` : "Nenhuma conta vence nos próximos 7 dias",
+    det: venc.length ? `${pl(venc.length,"conta passou","contas passaram")} da data sem baixa na planilha: ${brl(sv)}.` : "Nenhuma conta atrasada na planilha.",
+    st: venc.length ? ["crit", `${venc.length} atrasada${venc.length>1?"s":""}`] : ["good","em dia"]};
+  /* pagamentos de hoje: planilha (A pagar) + Google Agenda (evento de pagamento) + assinatura que cai hoje; sem repetir o mesmo valor */
+  const valR = t => { const m = String(t).match(/R\$\s*([\d.]+,\d{2})/); return m ? +m[1].replace(/\./g,"").replace(",",".") : null; };
+  const pg = ab.filter(x => diasEntre(agora, parseD(x.data))===0).map(x => ({desc:x.desc, valor:x.valor, org:"planilha"}));
+  const mesmo = v => v!=null && pg.some(p => Math.abs((p.valor||0)-v) < 0.01);
+  const jaPago = v => v!=null && (f.pagos_hoje||[]).some(p => Math.abs(p-v) < 0.01);  /* já pago hoje: sai do quadro */
+  eventos().filter(e => diasEntre(agora,e.d)===0 && ehPag(e) && !ehAuto(e)).forEach(e => { const v = valR(e.titulo); if(!mesmo(v) && !jaPago(v)) pg.push({desc:e.titulo, valor:v, org:"agenda"}); });
+  (f.assinaturas||[]).filter(a => a.dia===agora.getDate()).forEach(a => { if(!mesmo(a.valor) && !jaPago(a.valor)) pg.push({desc:a.nome, valor:a.valor, org:"assinatura, cai no "+(/nubank|cart/i.test(a.conta)?"cartão":a.conta||"cartão")}); });
+  const spg = pg.reduce((a,b)=>a+(b.valor||0),0);
+  F.hoje = {pg, spg, head: pg.length ? `Hoje: ${pl(pg.length,"pagamento","pagamentos")} · ${brl(spg)}` : "Sem pagamentos pra hoje",
+    st: pg.length ? ["warn","pagar hoje"] : ["good","livre"]};
+  const ativas = D.areas.filter(a => acompanha(a) && a.parada_dias!=null);
+  const paradas = ativas.filter(a => a.parada_dias >= 7).sort((a,b)=>b.parada_dias-a.parada_dias);
+  F.areas = {paradas, ativas,
+    head: paradas.length ? `${pl(paradas.length,"área parada","áreas paradas")} há mais de uma semana` : "Todas as áreas ativas andaram esta semana",
+    det: paradas.length ? "Dias desde a última entrega registrada nas frentes de trabalho (as que você pausou não entram)." : "Cada área ativa teve entrega nos últimos 7 dias.",
+    st: paradas.some(a=>a.parada_dias>=14) ? ["crit","parada longa"] : paradas.length ? ["warn","atenção"] : ["good","andando"]};
+  const dele = D.pendencias.filter(deleP);
+  const velha = D.pendencias.filter(p=>p.desde).sort((a,b)=>a.desde<b.desde?-1:1)[0];
+  F.pend = {dele, velha,
+    head: `${pl(dele.length,"pendência espera","pendências esperam")} você`,
+    det: `${D.pendencias.length} abertas no total${velha?`; a mais antiga está há ${diasEntre(parseD(velha.desde),agora)} dias (${rot(velha.area)})`:""}.`,
+    st: dele.length > 15 ? ["warn","muitas com você"] : ["info","acompanhando"]};
+  const n7 = D.entregas.filter(e => diasEntre(parseD(e.data),agora) <= 6).length;
+  const n14 = D.entregas.filter(e => { const d = diasEntre(parseD(e.data),agora); return d>=7 && d<=13; }).length;
+  const ve = n14 ? Math.round((n7-n14)/n14*100) : null;
+  F.ent = {n7, n14, ve, head: `${pl(n7,"entrega","entregas")} nos últimos 7 dias`,
+    det: ve==null ? "" : ve===0 ? "Igual aos 7 dias anteriores." : `${Math.abs(ve)}% ${ve<0?"menos":"mais"} que nos 7 dias anteriores (${n14}).`,
+    st: ve==null ? ["info","—"] : ve <= -30 ? ["warn","ritmo caiu"] : ["good","ritmo normal"]};
+  const lig = D.rotinas.filter(r => r.estado!=="Disabled" && r.prox && !/^(Lembrete|Mensagem)$/.test(r.tipo)).sort((a,b)=>a.prox<b.prox?-1:1);
+  const erro = D.rotinas.filter(r => statusRotina(r)[0]==="Erro na última");
+  F.rot = {lig, erro, head: erro.length ? `${pl(erro.length,"rotina falhou","rotinas falharam")} na última vez` : `${lig.length} rotinas automáticas ligadas, nenhuma com erro`,
+    det: lig[0] ? `Próxima: ${lig[0].titulo}, ${rotuloDia(parseD(lig[0].prox),agora).toLowerCase()} às ${hhmm(parseD(lig[0].prox))}.` : "",
+    st: erro.length ? ["crit","com erro"] : ["good","rodando"]};
+  return F;
+}
+function sugestoes(F){
+  const S = [], agora = new Date();
+  if(F.contas.venc.length) S.push([`Dar baixa ou pagar ${pl(F.contas.venc.length,"conta atrasada","contas atrasadas")} (${brl(F.contas.sv)})`, F.contas.venc.map(x=>x.desc).slice(0,3).join(" · "), "dinheiro"]);
+  const K = (F.gasto.an.consideracoes || [])[0];
+  if(K) S.push([`Onde mais dá para economizar: ${K.titulo.toLowerCase()} (${brl(K.valor_mes)} por mês)`, K.txt, "dinheiro"]);
+  if(F.gasto.semExtrato) S.push(["Mandar o extrato do Nubank", "Os números do dinheiro só valem até o último extrato lançado.", "dinheiro"]);
+  if(F.agenda.hojeEv.length) S.push([`Hoje: ${pl(F.agenda.hojeEv.length,"compromisso","compromissos")}`, F.agenda.hojeEv.slice(0,3).map(e=>`${horaEvt(e)} ${e.titulo}`).join(" · "), "agenda"]);
+  return S.slice(0,5);
+}
+function factCard(topico, rotulo, F, extra="", aba=null){
+  const el = card(`<div class="top"><span class="topic">${icone(topico)}${rotulo}</span>${chip(F.st[0], F.st[1])}</div>
+    <div class="head">${esc(F.head)}</div>${F.det?`<div class="det">${esc(F.det)}</div>`:""}${extra}${aba && ABAS.some(a=>a[0]===aba)?`<div class="more">Ver ${esc(ABAS.find(a=>a[0]===aba)[1].toLowerCase())} →</div>`:""}`, "fact");
+  if(aba) el.onclick = () => irPara(aba); else el.style.cursor = "default";
+  return el;
+}
+const corSt = k => k==="crit" ? "var(--crit)" : k==="warn" ? "var(--warn)" : "var(--good)";
+
+/* ================= RESUMO ================= */
+/* parte 3 do plano (13/12/2026): no Resumo, cartões grandes da Fundação e do curso em andamento */
+function estudoAtual(){
+  const E = D.estudos || {}, C = E.cursos || [], vistas = aulasVistas();
+  const todas = c => (c.secoes||[]).reduce((s,x) => s.concat(x.aulas||[]), []);
+  const vistasDe = c => c.feito ? c.aulas : todas(c).filter(a => vistas[a[2]]).length;
+  const prox = C.find(c => !c.feito && !c.saiu && vistasDe(c) > 0 && vistasDe(c) < c.aulas) || C.find(c => !c.feito && !c.saiu);
+  let aula = null;
+  if(prox) (prox.secoes||[]).some((s, si) => (s.aulas||[]).some((a, ai) => { if(!vistas[a[2]]){ aula = {a, si, ai, sec:s.nome}; return true; } return false; }));
+  return {E, C, vistas, todas, vistasDe, prox, aula, feitos: C.filter(c => c.feito).length,
+    totA: C.reduce((s,c) => s + c.aulas, 0), vistasT: C.reduce((s,c) => s + vistasDe(c), 0), nFichas: Object.keys(E.fichas || {}).length};
+}
+function cartaoFundacao(){
+  const F = D.fundacao || {}, T = F.tarefas || [], hoje = new Date();
+  const ab = T.filter(t => t.situacao !== "feita").sort((a,b) => (a.prazo||"9999") < (b.prazo||"9999") ? -1 : 1);
+  const futuros = [...(F.cronograma_2027||[]).map(c => ({d:parseD(c.data), t:c.titulo})), ...(F.eventos||[]).map(e => ({d:parseD(e.ini), t:e.titulo}))]
+    .filter(x => x.d && diasEntre(hoje, x.d) >= 0).sort((a,b) => a.d - b.d);
+  const px = futuros[0];
+  const el = card(`<div class="top"><span class="topic">${icone("areas")}Fundação Logosófica</span>${ab.length ? chip("warn", pl(ab.length,"tarefa","tarefas")) : chip("good","em dia")}</div>
+    <div class="head">${ab.length ? `${pl(ab.length,"tarefa em aberto","tarefas em aberto")}` : "Nenhuma tarefa em aberto"}</div>
+    ${px ? `<div class="det">Próximo: ${esc(px.t)} · ${rotuloDia(px.d, hoje).toLowerCase()}${px.d.getFullYear() !== hoje.getFullYear() ? "/" + px.d.getFullYear() : ""}</div>` : ""}
+    <div style="margin-top:8px">${ab.slice(0,3).map(t => `<div class="tarmini"><span>${t.n}. ${esc(t.texto)}</span>${prazoChip(t, hoje)}</div>`).join("")}</div>
+    <div class="more">Ver fundação →</div>`, "fact largo");
+  el.onclick = () => irPara("fundacao");
+  return el;
+}
+function cartaoEstudo(){
+  const S = estudoAtual(), c = S.prox;
+  const el = card(`<div class="top"><span class="topic">${icone("ia")}Estudo em andamento</span>${chip("info", `${S.feitos} de ${S.C.length} cursos`)}</div>` +
+    (c ? `<div class="head">${String(c.n).padStart(2,"0")} · ${esc(c.titulo)}</div><div class="det">${esc(c.pt)}</div>
+      <div class="meter" style="height:10px;margin:12px 0 6px"><i style="width:${c.aulas ? Math.round(S.vistasDe(c)/c.aulas*100) : 0}%;background:var(--good)"></i></div>
+      <div class="meta">${S.vistasDe(c)} de ${c.aulas} aulas deste curso · ${S.vistasT} de ${S.totA} no total${S.nFichas ? ` · ${pl(S.nFichas,"ficha de estudo","fichas de estudo")}` : ""}</div>
+      ${S.aula ? `<div class="atalhos" style="margin-top:12px"><a class="atalho" href="${esc(ACADEMY + S.aula.a[2])}" target="_blank" rel="noopener"><b>Próxima aula: ${esc(S.aula.a[0])}</b><i aria-hidden="true">↗</i><span>${esc(S.aula.sec || "")}</span></a></div>` : ""}`
+     : `<div class="head">Todos os cursos feitos</div>`) + `<div class="more">Ver estudos →</div>`, "fact largo");
+  el.onclick = () => irPara("estudos");
+  el.querySelectorAll("a").forEach(a => a.onclick = e => e.stopPropagation());
+  return el;
+}
+function abrirFicha(k){
+  const f = ((D.estudos || {}).fichas || {})[k]; if(!f) return;
+  const m = document.createElement("div"); m.className = "modal"; m.setAttribute("role","dialog"); m.setAttribute("aria-label", "Ficha de estudo");
+  m.innerHTML = `<div class="folha"><button class="fechar" type="button">Fechar ✕</button><div class="ficha">${f.html}</div></div>`;
+  const fecha = () => { m.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = e => { if(e.key === "Escape") fecha(); };
+  m.onclick = e => { if(e.target === m) fecha(); }; m.querySelector(".fechar").onclick = fecha; document.addEventListener("keydown", tecla);
+  document.body.appendChild(m); m.querySelector(".fechar").focus();
+}
+function vResumo(app){
+  const agora = new Date(), h = agora.getHours(), F = FX;
+  const saud = h<5 ? "Boa madrugada" : h<12 ? "Bom dia" : h<18 ? "Boa tarde" : "Boa noite";
+  const PL = planoOk();
+  app.insertAdjacentHTML("beforeend", `<h1>${saud}, Rodrigo</h1><p class="sub">${DIASL[(PL ? hojeDele() : agora).getDay()]}, ${(PL ? hojeDele() : agora).getDate()} de ${MESESL[(PL ? hojeDele() : agora).getMonth()]}${PL ? ` · dia ${PL.dia_n} do plano · ${esc(PL.lema)}` : " · o que os números dizem agora"}</p>`);
+  const cpl = cartaoPlano(); if(cpl) app.appendChild(cpl);
+  const cmt = cartaoLigado() || cartaoMetas(); if(cmt) app.appendChild(cmt);   /* 22/12: as frentes ligadas */
+  const hp = card(`<div class="top"><span class="topic">${icone("conta")}Pagamentos de hoje</span>${chip(F.hoje.st[0], F.hoje.st[1])}</div>
+    <div class="headline" style="margin-top:8px">${esc(F.hoje.head)}</div>` +
+    (F.hoje.pg.length ? `<div style="margin-top:6px">${F.hoje.pg.map(x=>`<div class="minirow"><span>${esc(x.desc)}<small class="orig">${esc(x.org)}</small></span><b>${x.valor!=null?brl(x.valor,true):"—"}</b></div>`).join("")}</div>` : `<div class="empty" style="padding:6px 0 0">Nada vence hoje.</div>`) +
+    (F.contas.venc.length ? `<div class="detline" style="margin-top:8px">${esc(F.contas.det)}</div>` : ""), "hojepag");
+  if(!F.hoje.pg.length) hp.classList.add("livre"); hp.style.marginBottom = "14px"; hp.style.cursor = "pointer"; hp.onclick = () => irPara("dinheiro"); app.appendChild(hp);
+  const g = document.createElement("div"); g.className = "grid g4"; app.appendChild(g);
+  g.appendChild(factCard("dinheiro","Patrimônio", F.pat, `<div class="num">${brl(F.pat.atual)}</div><div class="chart" id="spk"></div>`, "dinheiro"));
+  g.appendChild(factCard("gasto","Gasto do mês", F.gasto, `<div class="num">${brl(F.gasto.mes ? F.gasto.mes.gasto : null)}</div><div class="chart" id="spg"></div>`, "dinheiro"));
+  g.appendChild(factCard("agenda","Agenda", F.agenda, F.agenda.hojeEv.length ? `<div>${F.agenda.hojeEv.slice(0,4).map(e=>`<div class="minirow"><span>${esc(e.titulo)}</span><b>${horaEvt(e)}</b></div>`).join("")}</div>` : "", "agenda"));
+  g.appendChild(factCard("conta","Contas a pagar", F.contas, F.contas.prox7.length ? `<div>${F.contas.prox7.slice(0,4).map(x=>`<div class="minirow"><span>${ddmm(parseD(x.data))} · ${esc(x.desc)}</span><b>${brl(x.valor)}</b></div>`).join("")}</div>` : "", "dinheiro"));
+  g.appendChild(cartaoFundacao());
+  g.appendChild(cartaoEstudo());
+  const S = sugestoes(F);
+  const cs = card(`<div class="top"><span class="topic">${icone("ia")}O que eu sugiro</span></div>
+    <div class="hint" style="margin-top:6px">Tirado dos fatos acima, na ordem de importância</div>${S.length ? S.map((s,i)=>`<div class="sug" data-a="${s[2]}" style="cursor:pointer"><span class="n">${i+1}</span><div><div class="t">${esc(s[0])}</div><div class="d">${esc(s[1])}</div></div></div>`).join("") : `<div class="empty">Nada urgente agora.</div>`}`);
+  cs.style.gridColumn = "1 / -1"; g.appendChild(cs);
+  cs.querySelectorAll(".sug").forEach(s => s.onclick = () => irPara(s.dataset.a));
+  linha($("#spk", g), F.pat.hist, {h:90, fmt: v => brl(v), aria:"patrimônio"});
+  const msR = (F.gasto.an.meses || []);
+  barras($("#spg", g), msR.map(m => ({label: m.rotulo.split("/")[0], vals:[Math.max(0,m.gasto)], cor: m.completo ? "var(--s1)" : "var(--s2)",
+    tip:`<b>${esc(m.rotulo)}</b><br>Saiu ${brl(m.gasto)} · ${brl(m.por_dia)} por dia${m.completo?"":" (mês em curso)"}`})), [{nome:"gasto", cor:"var(--s1)"}], {h:90, pl:44, aria:"gasto por mês"});
+}
+
+/* ================= PLANO 2027 (pedido dele no terminal, 15/12/2026) =================
+   "o painel não foi adaptado ao que temos hoje como core do nosso ano". Os dados vêm do gerar.py plano(), que lê
+   00 - CENTRAL/PLANO 2027 pelo programa das missões (robôs nº 123 a 125). Aqui só se mostra: marcar é no Agenda. */
+const PF = {cabelo:"var(--s4)", presenca:"var(--s5)", logosofia:"var(--s3)", rcm:"var(--s1)", ia:"var(--s7)", dinheiro:"var(--s2)", muaythai:"var(--s6)", casa:"var(--s8)"};
+const pfCor = k => PF[k] || "var(--other)";
+/* 22/12/2026, ordem dele: o dia só vira às 5h ("ainda estamos no dia 21, foda-se que já passou o dia"). A hora vem do
+   plano (missoes.VIRADA); "hoje", "ontem" e a data do alto do Resumo contam por ela. */
+function hojeDele(){ const v = (D.plano && +D.plano.virada) || 0; return new Date(Date.now() - v*3600e3); }
+function planoOk(){ const P = D.plano; return P && !P.erro && P.hoje && (P.frentes||[]).length ? P : null; }
+/* ---- marcar pelo painel (pedido dele no terminal, 15/12/2026: "na central não dá pra marcar como feito, quero que dê") ----
+   O toque marca na hora neste aparelho (localStorage) e manda um recado TRANCADO com a chave do painel para um canal de
+   recados (ntfy). O robô nº 126 (FERRAMENTAS/plano/painel_marcas.py) lê o canal no computador e grava no registro do
+   plano. No recado vai só data, número, código do texto, marcado/desmarcado e hora. É a única coisa que sai do painel.
+   18/12/2026: o ntfy.sh passou a recusar recado vindo de página da web (403 "blocked", desde ~16/12), e os toques dele
+   não chegavam. Agora vai para o primeiro destes dois servidores ntfy que aceitar; o robô lê os dois (e o antigo). */
+const CANAIS = ["https://ntfy.envs.net/", "https://ntfy.adminforge.de/"];
+function fnv(s){ let h = 0x811c9dc5; for(const b of new TextEncoder().encode(String(s))){ h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8,"0"); }
+function marcasL(){ try{ return JSON.parse(localStorage.getItem("plano_marcas") || "{}") || {}; }catch(e){ return {}; } }
+function gravaMarcasL(m){ try{ localStorage.setItem("plano_marcas", JSON.stringify(m)); }catch(e){} }
+async function topico(){ const pre = new TextEncoder().encode("canal-das-marcas:"), tudo = new Uint8Array(pre.length + CHAVE_B.length); tudo.set(pre); tudo.set(CHAVE_B, pre.length);
+  return "pc-" + [...new Uint8Array(await crypto.subtle.digest("SHA-256", tudo))].map(b => b.toString(16).padStart(2,"0")).join("").slice(0,40); }
+async function mandaMarca(r){ if(!CHAVE_B) return false;
+  const k = await crypto.subtle.importKey("raw", CHAVE_B, "AES-GCM", false, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, new TextEncoder().encode(JSON.stringify(r))));
+  const tudo = new Uint8Array(12 + ct.length); tudo.set(iv); tudo.set(ct, 12);
+  const corpo = btoa(String.fromCharCode(...tudo)), tp = await topico();
+  for(const c of CANAIS){ try{ if((await fetch(c + tp, {method:"POST", body: corpo})).ok) return true; }catch(e){} }
+  return false; }
+/* 25/12/2026: a missão da semana, do mês e do ciclo e a aula vista seguem o mesmo caminho da marca do dia (antes a semana e
+   o mês abriam o WhatsApp e a aula ficava presa no aparelho). Chave: "meta|semana:2026-12-21:presenca" ou "aula|/courses/..." */
+function outrasL(){ try{ return JSON.parse(localStorage.getItem("outras_marcas") || "{}") || {}; }catch(e){ return {}; } }
+function gravaOutrasL(m){ try{ localStorage.setItem("outras_marcas", JSON.stringify(m)); }catch(e){} }
+function tocaOutra(ch, feita){ const m = outrasL(); m[ch] = {f: feita ? 1 : 0, t: Date.now()}; gravaOutrasL(m); redesenha(); enviaPendentes(); }
+/* o que o painel publicado diz: true, false ou null (não existe mais: a semana virou, a aula saiu) */
+function publicada(ch){ const [k, c] = [ch.slice(0,4), ch.slice(5)];
+  if(k === "meta"){ const P = planoOk(); if(!P) return null; for(const q of P.metas || []) for(const x of q.itens || []) if(`${q.nivel}:${q.periodo}:${x.frente}` === c) return !!x.feita; return null; }
+  return ((D.estudos || {}).vistas || []).includes(c); }
+/* o que vale agora: o toque mais novo (deste aparelho ou do outro, que ainda está a caminho); sem toque, o publicado */
+let REMOTO = {};
+function toque(ch, local){ const r = REMOTO[ch]; return r && (!local || r.t > local.t) ? r : local || null; }
+function outraFeita(ch){ const x = toque(ch, outrasL()[ch]); return x ? !!x.f : !!publicada(ch); }
+const indo = x => !!(x && !x.ok);          /* tocada aqui e ainda não entregue (sem internet) */
+/* lê no canal o que o outro aparelho marcou e o computador ainda não leu: o celular e o PC se enxergam na hora */
+async function leCanal(){ if(PREVIA || !CHAVE_B) return false;
+  const ate = +D.canal_ate || 0, tp = await topico(), k = await crypto.subtle.importKey("raw", CHAVE_B, "AES-GCM", false, ["decrypt"]), novo = {};
+  await Promise.all(CANAIS.map(async c => { try{
+    const r = await fetch(c + tp + "/json?poll=1&since=" + (ate || "12h"), {cache:"no-store"}); if(!r.ok) return;
+    for(const l of (await r.text()).split("\n")){ try{ const m = JSON.parse(l); if(m.event !== "message" || m.time <= ate) continue;
+      const b = Uint8Array.from(atob(m.message), x => x.charCodeAt(0)), x = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(0,12)}, k, b.slice(12))));
+      const ch = x.k ? x.k + "|" + x.c : "dia|" + x.d + "|" + x.h; if(!(novo[ch] && novo[ch].t >= x.t)) novo[ch] = {f: x.f ? 1 : 0, t: +x.t, ok: 1}; }catch(e){} } }catch(e){} }));
+  const mudou = JSON.stringify(novo) !== JSON.stringify(REMOTO); REMOTO = novo; return mudou; }
+/* redesenha sem tirar ele do lugar: guarda a rolagem e o que estava aberto */
+function redesenha(){ const y = scrollY, ab = [...document.querySelectorAll("#app details")].map(d => d.open); render(false);
+  document.querySelectorAll("#app details").forEach((d, i) => { if(ab[i]) d.open = true; }); scrollTo({top:y, behavior:"instant"}); }
+function enviaPendentes(){ const m = marcasL(), o = outrasL();
+  Object.entries(o).forEach(([ch, x]) => { if(x.ok) return;
+    mandaMarca({k: ch.slice(0,4), c: ch.slice(5), f:x.f, t:x.t}).then(ok => { if(!ok) return; const o2 = outrasL(); if(o2[ch] && o2[ch].t === x.t){ o2[ch].ok = 1; gravaOutrasL(o2); redesenha(); } }).catch(() => {}); });
+  Object.entries(m).forEach(([d, its]) => Object.entries(its).forEach(([h, x]) => { if(x.ok) return;
+    mandaMarca({d, i:x.i, h, f:x.f, t:x.t}).then(ok => { if(!ok) return; const m2 = marcasL(); if(m2[d] && m2[d][h] && m2[d][h].t === x.t){ m2[d][h].ok = 1; gravaMarcasL(m2); redesenha(); } }).catch(() => {}); })); }
+function tocaMarca(d, i, h, feita){ const m = marcasL(); (m[d] = m[d] || {})[h] = {i, f: feita ? 1 : 0, t: Date.now()}; gravaMarcasL(m); redesenha(); enviaPendentes(); }
+/* o computador já leu este toque? (canal_ate = a hora do último recado que ele leu). Leu: vale o que está publicado. */
+function lido(x){ return !!x.ok && (+D.canal_ate || 0) >= Math.floor(x.t/1000) + 1; }
+function conciliaOutras(){ const m = outrasL(), g = +parseD(D.gerado), agora = Date.now(), M20 = 20*60e3; let mudou = false;
+  Object.keys(m).forEach(ch => { const x = m[ch], pub = publicada(ch);
+    if(pub === null || lido(x) || agora - x.t > 72*3600e3){ delete m[ch]; mudou = true; return; }
+    if(pub === !!x.f && g > x.t){ delete m[ch]; mudou = true; }
+    else if(pub !== !!x.f && g > (x.r || x.t) + M20){ if(x.r) delete m[ch]; else { x.r = agora; x.ok = 0; } mudou = true; } });
+  /* as aulas que ele já tinha marcado neste aparelho, quando a marca não saía dele: vão uma vez para o computador */
+  if((D.estudos || {}).vistas){ let v = null; try{ v = JSON.parse(localStorage.getItem("aulas_vistas") || "null"); }catch(e){}
+    if(v){ const fi = D.estudos.fichas || {}, tem = new Set(D.estudos.vistas);
+      (D.estudos.cursos || []).forEach(c => (c.secoes||[]).forEach((s, si) => (s.aulas||[]).forEach((a, ai) => {
+        if(v[a[2]] && !c.feito && !tem.has(a[2]) && !fi[`${c.n}.${si+1}.${ai+1}`] && !m["aula|" + a[2]]) m["aula|" + a[2]] = {f:1, t:agora}; })));
+      try{ localStorage.removeItem("aulas_vistas"); }catch(e){} mudou = true; } }
+  if(mudou) gravaOutrasL(m); }
+/* quando chegam dados novos: o que o painel publicado já mostra igual sai do aparelho; o que não bateu depois de 20 min
+   é mandado de novo uma vez (o computador podia estar desligado); se ainda assim não bater, vale o publicado. */
+function concilia(){ conciliaOutras(); const P = planoOk(); if(!P){ enviaPendentes(); return; } const m = marcasL(), g = +parseD(D.gerado), agora = Date.now(), M20 = 20*60e3; let mudou = false;
+  Object.keys(m).forEach(d => { Object.keys(m[d]).forEach(h => { const x = m[d][h];
+      if(agora - x.t > 36*3600e3){ delete m[d][h]; mudou = true; return; }
+      if(d !== P.hoje.data) return;
+      const it = P.hoje.itens.find(q => fnv(q.texto) === h); if(!it){ delete m[d][h]; mudou = true; return; }
+      if(lido(x)){ delete m[d][h]; mudou = true; return; }
+      const igual = (it.feita === true) === !!x.f;
+      if(igual && g > x.t){ delete m[d][h]; mudou = true; }
+      else if(!igual && g > (x.r || x.t) + M20){ if(x.r) delete m[d][h]; else { x.r = agora; x.ok = 0; } mudou = true; } });
+    if(!Object.keys(m[d]).length){ delete m[d]; mudou = true; } });
+  if(mudou) gravaMarcasL(m); enviaPendentes(); }
+function ligaMarcas(el){ el.querySelectorAll("button.mk:not(.mm)").forEach(b => b.onclick = e => { e.stopPropagation(); tocaMarca(b.dataset.d, +b.dataset.i, b.dataset.h, b.dataset.f !== "1"); });
+  /* tocar no nome da missão abre e fecha a dica (fica aberta enquanto a página não recarrega) */
+  el.querySelectorAll(".mis .tx[data-dk]").forEach(t => { const abre = e => { e.stopPropagation(); const m = t.closest(".mis"), d = m.querySelector(".dica"), ab = d.hidden;
+      d.hidden = !ab; m.classList.toggle("aberta", ab); t.setAttribute("aria-expanded", String(ab)); (ESTADO.dicas = ESTADO.dicas || {})[t.dataset.dk] = ab; };
+    t.onclick = abre; t.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); abre(e); } }; });
+  el.querySelectorAll(".mis .dica").forEach(d => d.onclick = e => e.stopPropagation());
+  return el; }
+/* a dica de uma frente (robô nº 128, pedido dele no terminal, 16/12/2026: "se eu clicar lá em logosofia, vai me dar a
+   sugestão; vai me falar qual é a próxima aula", "também tendo na tarefa do dia o link"). O texto vem do onde_parei.json
+   pelo gerar.py; a de IA junta a próxima aula da aba Estudos, com o link. */
+function dicaDe(frente){ const P = planoOk(), x = P && P.dicas ? P.dicas[frente] : null;
+  let d = x && x.texto ? {texto: x.texto, quando: x.quando || "", link: /^https:\/\//.test(x.link || "") ? x.link : "", rotulo: x.rotulo || "Abrir"} : null;
+  if(frente === "ia"){ const S = estudoAtual();
+    if(S.prox && S.aula){ const t = `Próxima aula: ${S.aula.a[0]} (curso ${S.prox.n}, ${S.prox.titulo}${S.aula.sec ? ", parte “" + S.aula.sec + "”" : ""}). Quando terminar, me avise que eu faço a ficha.`;
+      d = {texto: d ? d.texto + " " + t : t, quando: d ? d.quando : "", link: ACADEMY + S.aula.a[2], rotulo: "Abrir a aula: " + S.aula.a[0]}; } }
+  return d; }
+function quandoDica(q){ const d = q ? parseD(q) : null; if(!d || isNaN(d)) return "";
+  const r = rotuloDia(d, new Date()), perto = ["Hoje", "Ontem", "Amanhã"].includes(r);
+  return `anotado ${perto ? "" : "em "}${r.toLowerCase()}${/T\d/.test(q) ? " às " + hhmm(d) : ""}`; }
+function dicaHtml(dc, aberta){ return `<div class="dica"${aberta ? "" : " hidden"}><p>${esc(dc.texto)}</p>${dc.link ? `<a class="atalho" href="${esc(dc.link)}" target="_blank" rel="noopener"><b>${esc(dc.rotulo)}</b><i aria-hidden="true">↗</i></a>` : ""}${dc.quando ? `<span class="quando">${esc(quandoDica(dc.quando))}</span>` : ""}</div>`; }
+function planoDia(P){ const loc = marcasL()[P.hoje.data] || {};
+  const itens = P.hoje.itens.map((it, i) => { const hc = fnv(it.texto), x = toque("dia|" + P.hoje.data + "|" + hc, loc[hc]); return {...it, n:i+1, h:hc, d:P.hoje.data, pode:!P.fora, indo: indo(loc[hc]), feita: x ? (x.f ? true : (P.hoje.respondeu ? false : null)) : it.feita}; });
+  const H = {...P.hoje, itens, respondeu: P.hoje.respondeu || itens.some(i => i.feita === true), caminho: Object.values(loc).filter(indo).length};
+  const ob = H.itens.filter(i => !i.livre), n = ob.length, f = ob.filter(i => i.feita).length, d = parseD(H.data);
+  const st = !H.respondeu ? ["mute","sem registro"] : f === n ? ["good","dia cumprido"] : f ? ["warn", `${f} de ${n}`] : ["mute","não deu"];
+  const tipo = H.viagem ? "dia de viagem" : H.tipo ? "dia " + H.tipo : "";
+  return {H, n, f, d, st, tipo, rot: rotuloDia(d, hojeDele())}; }
+function misHtml(it){ const m = /^([^:]{2,40}):\s+([\s\S]*)$/.exec(it.texto), nome = m ? m[1] : "", resto = m ? m[2] : it.texto;
+  const ok = it.feita === true, dc = dicaDe(it.frente), dk = it.d + "|" + it.h, ab = !!(dc && ESTADO.dicas && ESTADO.dicas[dk]);
+  return `<div class="mis${ok ? " feita" : ""}${ab ? " aberta" : ""}"><button type="button" class="mk${ok ? " ok" : ""}${it.indo ? " indo" : ""}" data-d="${esc(it.d)}" data-i="${it.n}" data-h="${it.h}" data-f="${ok ? 1 : 0}" aria-pressed="${ok}" aria-label="${ok ? "desmarcar" : "marcar como feita"}: ${esc(nome || resto)}"${it.pode ? "" : " disabled"}>✓</button>
+    <div class="tx"${dc ? ` role="button" tabindex="0" data-dk="${esc(dk)}" aria-expanded="${ab}" title="Ver a dica"` : ""}>${nome ? `<b><span class="dot" style="background:${pfCor(it.frente)}"></span>${esc(nome)}</b>` : ""}${esc(resto)}${it.mes ? `<span class="cm" title="Quanto já contou para a missão do mês">${esc(it.mes)}</span>` : ""}${dc ? `<span class="dseta" aria-hidden="true">›</span>` : ""}</div>${dc ? dicaHtml(dc, ab) : ""}</div>`; }
+/* 17/12/2026, ele no terminal: "eu não tava nem lembrando o que eu tinha essa semana"; "seria bom aparecer um resumo do
+   que eu tenho na semana, no mês"; "falta tantos dias pra acabar essa missão"; "fica aparecendo lá pra eu ver"; "um negocinho
+   pra marcar". Semana, mês e ciclo, com o prazo; o que falta fica à vista até ele marcar. Desde 25/12 o toque marca na hora e
+   desmarca (antes abria o WhatsApp com a frase pronta); "fiz semana presença" no Agenda continua valendo. */
+const chMeta = (q, x) => `meta|${q.nivel}:${q.periodo}:${x.frente}`;
+function metaBotao(q, x, pal){ const ch = chMeta(q, x), ok = outraFeita(ch);
+  return `<button type="button" class="mk mm${ok ? " ok" : ""}${indo(outrasL()[ch]) ? " indo" : ""}" data-k="${esc(ch)}" data-f="${ok ? 1 : 0}" aria-pressed="${ok}" aria-label="${ok ? "desmarcar" : "marcar como feita"}: ${esc(x.nome)} (${esc(pal)})"${planoOk().fora ? " disabled" : ""}>✓</button>`; }
+function ligaMetas(el){ el.querySelectorAll("button.mm").forEach(b => b.onclick = e => { e.stopPropagation(); tocaOutra(b.dataset.k, b.dataset.f !== "1"); }); return el; }
+function cartaoMetas(){
+  const P = planoOk(); if(!P || !(P.metas || []).length) return null;
+  const MES = n => MESESL[n], ciclo = (P.ciclos || []).find(c => c.atual) || {};
+  const grupos = P.metas.filter(q => (q.itens || []).length).map(q => {
+    const fim = parseD(q.ate), itens = q.itens.map(x => ({...x, ok: outraFeita(chMeta(q, x))}));
+    const falta = itens.filter(x => !x.ok), feitas = itens.filter(x => x.ok);
+    const tit = q.nivel === "semana" ? "Da semana" : q.nivel === "mes" ? "Mês de " + MES(fim.getMonth()) : (ciclo.nome || "Do ciclo").split("·")[0].trim();
+    const prazo = q.faltam === 0 ? "hoje é o último dia" : `faltam ${pl(q.faltam, "dia", "dias")} · até ${ddmm(fim)}${q.nivel === "ciclo" ? "/" + fim.getFullYear() : ""}`;
+    const pal = q.nivel === "mes" ? "mês" : q.nivel;
+    const linha = x => `<div class="mis${x.ok ? " feita" : ""}">${metaBotao(q, x, pal)}
+      <div class="tx"><b><span class="dot" style="background:${pfCor(x.frente)}"></span>${esc(x.nome)}</b>${esc(x.texto)}${x.quando && !x.ok ? `<span class="qd">· ${esc(x.quando)}</span>` : ""}</div></div>`;
+    const cab = `<span class="t">${esc(tit)}</span><small class="${q.faltam <= 2 ? "perto" : ""}">${feitas.length} de ${itens.length} · ${esc(prazo)}</small>`;
+    const corpo = falta.map(linha).join("") + (feitas.length ? `<div class="feitas">Feitas: ${feitas.map(x => esc(x.nome)).join(", ")}</div>` : "");
+    /* o ciclo é longo (5 meses): fica fechado, um toque abre */
+    return q.nivel === "ciclo" ? `<details class="grupo"><summary class="gt">${cab}</summary>${corpo}</details>`
+                               : `<div class="grupo"><div class="gt">${cab}</div>${corpo}</div>`; });
+  const el = card(`<div class="top"><span class="topic">${icone("plano")}O que falta na semana, no mês e no ciclo</span></div>${grupos.join("")}
+    <p class="hint" style="margin:12px 0 0"><b>Fez?</b> Toque no quadrado (tocar de novo desmarca). No Agenda também vale, por exemplo, <b>fiz semana presença</b>.</p>`, "metas");
+  el.style.marginBottom = "14px";
+  return ligaMetas(el); }
+/* 22/12/2026, ele no terminal: "dá uma repaginada na página resumo do plano inteiro. Eu não tô vendo as coisas
+   interligadas. Eu não tô sabendo o que fazer. Eu só olho praticamente o dia e a semana". No lugar das 3 listas (semana,
+   mês, ciclo): no alto, UMA coisa para fazer agora; embaixo, cada frente numa linha com hoje, a semana e o mês lado a
+   lado. Tocar na linha abre o que cada nível pede, com o quadrado para marcar (todos marcam na hora desde 25/12). */
+function cartaoLigado(){
+  const P = planoOk(); if(!P || !(P.metas || []).length) return null;
+  const X = planoDia(P), nv = n => P.metas.find(q => q.nivel === n) || {itens: []};
+  const S = nv("semana"), M = nv("mes"), C = nv("ciclo"), aberta = ESTADO.ligAberta = ESTADO.ligAberta || {};
+  const feitaMeta = (q, x) => !!x && outraFeita(chMeta(q, x));
+  const fim = q => q.ate ? parseD(q.ate) : null, ate = q => fim(q) ? "até " + ddmm(fim(q)) : "";
+  const rows = P.frentes.map(f => {
+    const hj = X.H.itens.filter(i => i.frente === f.id), ob = hj.filter(i => !i.livre), fe = ob.filter(i => i.feita === true).length;
+    const s = S.itens.find(x => x.frente === f.id), m = M.itens.find(x => x.frente === f.id), c = C.itens.find(x => x.frente === f.id);
+    const cHoje = !ob.length ? (hj.length ? (hj.some(i => i.feita === true) ? ["ok","✓"] : ["nada","livre"]) : ["nada","—"])
+      : fe === ob.length ? ["ok","✓"] : ob.length > 1 ? ["falta", `${fe}/${ob.length}`] : ["falta","○"];
+    const cSem = !s ? ["nada","—"] : feitaMeta(S, s) ? ["ok","✓"] : ["falta","○"];
+    const nm = f.no_mes, cMes = !m ? ["nada","—"] : feitaMeta(M, m) ? ["ok","✓"]
+      : nm ? ["falta", nm.meta ? `${nm.feitas}/${nm.meta}` : `${nm.feitas} d`] : ["falta","○"];
+    return {f, hj, s, m, c, cHoje, cSem, cMes, nm}; });
+  /* a coisa a fazer agora: a primeira de hoje que falta; feito o dia, a da semana; feita a semana, a do mês */
+  const pend = X.H.itens.find(i => !i.livre && i.feita !== true);
+  const sPend = S.itens.find(x => !feitaMeta(S, x)), mPend = M.itens.find(x => !feitaMeta(M, x));
+  const agora = pend ? ["Agora", pend.texto] : sPend ? ["Hoje está feito. Da semana", `${sPend.nome}: ${sPend.texto}${sPend.quando ? " (" + sPend.quando + ")" : ""}`]
+    : mPend ? ["Hoje e a semana feitos. Do mês", `${mPend.nome}: ${mPend.texto}`] : ["Tudo em dia", "Hoje, a semana e o mês estão cumpridos."];
+  const pal = {semana:"semana", mes:"mês", ciclo:"ciclo"};
+  const botao = (q, x) => `<div class="mis${feitaMeta(q, x) ? " feita" : ""}">${metaBotao(q, x, pal[q.nivel])}
+      <div class="tx">${esc(x.texto)}${x.quando && !feitaMeta(q, x) ? `<span class="qd">· ${esc(x.quando)}</span>` : ""}</div></div>`;
+  const det = r => {
+    const conta = r.nm ? (r.nm.meta ? `Até agora: ${r.nm.feitas} de ${r.nm.meta} dias, contando a mínima de cada dia.` : `A mínima de hoje conta aqui: feita em ${pl(r.nm.feitas, "dia", "dias")} deste mês.`) : "";
+    return `<div class="det">
+      <div class="nv"><span class="nl">Hoje</span><div>${r.hj.length ? r.hj.map(misHtml).join("") : `<span class="vazio">Nada hoje nesta frente.</span>`}</div></div>
+      <div class="nv"><span class="nl">Semana</span><div>${r.s ? botao(S, r.s) : `<span class="vazio">Sem missão nesta semana.</span>`}</div></div>
+      <div class="nv"><span class="nl">Mês</span><div>${r.m ? botao(M, r.m) + (conta ? `<div class="qd" style="margin:2px 0 0 39px">${esc(conta)}</div>` : "") : `<span class="vazio">Sem missão neste mês.</span>`}</div></div>
+      ${r.c ? `<div class="nv"><span class="nl">Ciclo</span><div>${botao(C, r.c)}</div></div>` : ""}</div>`; };
+  const el = card(`<div class="top"><span class="topic">${icone("plano")}As frentes ligadas: hoje, semana e mês</span></div>
+    <div class="agora"><span class="nl">${esc(agora[0])}</span>${esc(agora[1])}</div>
+    <div class="cab"><span>Frente</span><span>Hoje<small>${ddmm(X.d)}</small></span><span>Semana<small>${esc(ate(S))}</small></span><span>Mês<small>${esc(ate(M))}</small></span></div>` +
+    rows.map(r => `<div class="fr${aberta[r.f.id] ? " aberta" : ""}" role="button" tabindex="0" aria-expanded="${!!aberta[r.f.id]}" data-fr="${esc(r.f.id)}">
+      <span class="nm"><span class="dot" style="background:${pfCor(r.f.id)}"></span>${esc(r.f.nome)}<i aria-hidden="true">›</i></span>
+      <span class="c ${r.cHoje[0]}">${esc(r.cHoje[1])}</span><span class="c ${r.cSem[0]}">${esc(r.cSem[1])}</span><span class="c ${r.cMes[0]}">${esc(r.cMes[1])}</span></div>` +
+      (aberta[r.f.id] ? det(r) : "")).join("") +
+    `<p class="leg">✓ feito · ○ falta · 6/12 = dias feitos da meta do mês · 7 d = dias deste mês com a mínima feita · — nada nesse nível. <b>Toque na frente</b> para ver o que cada nível pede e marcar.</p>`, "ligado lig");
+  el.style.marginBottom = "14px";
+  el.querySelectorAll(".fr").forEach(r => { const vira = e => { e.stopPropagation(); aberta[r.dataset.fr] = !aberta[r.dataset.fr]; render(false); };
+    r.onclick = vira; r.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); vira(e); } }; });
+  el.querySelectorAll(".det").forEach(d => d.onclick = e => e.stopPropagation());
+  ligaMarcas(el);
+  return ligaMetas(el); }
+/* o plano abre o Resumo: a lista do dia, antes do dinheiro */
+function cartaoPlano(){
+  const P = planoOk(); if(!P) return null; const X = planoDia(P);
+  const el = card(`<div class="top"><span class="topic">${icone("plano")}Plano 2027 · dia ${P.dia_n} de ${P.total_dias}</span>${chip(X.st[0], X.st[1])}</div>
+    <div class="headline" style="margin-top:8px">${esc(X.rot)}${X.tipo ? ", " + esc(X.tipo) : ""}: ${pl(X.n, "missão", "missões")}</div>
+    <div style="margin-top:4px">${X.H.itens.map(misHtml).join("")}</div>
+    ${X.H.fixos.length ? `<div class="detline" style="margin-top:8px">Fixo do dia: ${esc(X.H.fixos.join(" · "))}</div>` : ""}
+    <div class="more" style="margin-top:10px">Toque no quadrado para marcar e no nome para ver a dica · Ver o plano inteiro →</div>`, "hojeplano");
+  el.style.marginBottom = "14px"; el.style.cursor = "pointer"; el.onclick = () => irPara("plano");
+  return ligaMarcas(el);
+}
+function vPlano(app){
+  const P = planoOk(), agora = new Date();
+  app.insertAdjacentHTML("beforeend", `<h1>Plano 2027</h1><p class="sub">${P ? esc(P.lema) + " " : ""}As 8 frentes, do dia de hoje até a missão do ano.</p>`);
+  if(!P){ app.appendChild(card(`<p class="hint">Os dados do plano não vieram nesta atualização.</p>`)); return; }
+  const X = planoDia(P), ini = parseD(P.inicio), fim = parseD(P.fim), falta = P.total_dias - P.dia_n, R = P.registro || {};
+  const ano = d => String(d.getFullYear()).slice(2);
+  /* o dia */
+  ligaMarcas(app.appendChild(card(`<div class="top"><h2>${esc(X.rot)} · ${DIASL[X.d.getDay()]}, ${ddmm(X.d)}</h2><span>${X.tipo ? chip("info", X.tipo) + " " : ""}${chip(X.st[0], X.st[1])}</span></div>
+    ${X.H.viagem ? `<p class="hint" style="margin-top:6px">Viagem (${esc(X.H.viagem)}): valem só as mínimas.</p>` : ""}
+    <div style="margin-top:8px">${X.H.itens.map(misHtml).join("")}</div>
+    ${X.H.fixos.length ? `<div class="detline" style="margin-top:10px">Fixo do dia: ${esc(X.H.fixos.join(" · "))}</div>` : ""}
+    <p class="hint" style="margin:14px 0 0"><b>Toque no quadrado para marcar</b> (tocar de novo desmarca). <b>Toque no nome</b> para ver onde você parou e o link. Vale na hora no celular e no computador.${X.H.caminho ? ` <b>${pl(X.H.caminho, "marca", "marcas")} a caminho.</b>` : ""} No Agenda continua valendo: <b>fiz tudo</b>, <b>fiz 1 3</b>, <b>não deu</b>; de manhã, <b>normal</b> ou <b>folgado</b> traz o resto do dia.</p>`))).style.marginBottom = "14px";
+  faixa(app, [["Dia do plano", `${P.dia_n} <small>de ${P.total_dias}</small>`, `${pl(falta,"dia","dias")} até ${ddmm(fim)}/${fim.getFullYear()}`],
+    [X.rot, X.H.respondeu ? `${X.f} <small>de ${X.n} feitas</small>` : `${X.n} <small>${X.n===1 ? "missão" : "missões"}</small>`, X.H.respondeu ? (X.f === X.n ? "dia cumprido" : X.f ? `${pl(X.n - X.f, "ficou", "ficaram")} sem fazer, e não vira dívida` : "hoje não deu, e não vira dívida") : "ainda sem registro do dia"],
+    ["Mínimas em sequência", `${P.seguidos} <small>${P.seguidos===1 ? "dia" : "dias"}</small>`, R.respondidos ? `${pl(R.respondidos,"dia com registro","dias com registro")}, ${pl(R.completos,"completo","completos")}` : "o primeiro registro é o de hoje à noite"]]);
+  /* a semana */
+  const cel = s0 => { const eHoje = s0.data === X.H.data, s = eHoje && X.H.respondeu ? {...s0, feitas:X.f, total:X.n} : s0, d = parseD(s.data), fut = diasEntre(agora, d) > 0;
+    const corpo = !s.no_plano ? `<div class="livre">antes do plano</div>`
+      : s.feitas != null ? `<div class="pl-n">${s.feitas}<small> de ${s.total}</small></div><div class="meter" style="height:8px"><i style="width:${s.total ? Math.round(s.feitas/s.total*100) : 0}%;background:${s.feitas===s.total ? "var(--good)" : "var(--warn)"}"></i></div>`
+      : `<div class="livre">${fut ? "por vir" : eHoje ? "em andamento" : "sem registro"}</div>`;
+    return `<div class="dia${eHoje ? " hoje" : ""}"><div class="dn">${DIASL[d.getDay()]}</div><div class="dd">${ddmm(d)}</div>${corpo}${s.viagem && s.no_plano ? `<div class="livre">viagem</div>` : ""}${(s.da_semana||[]).map(t => `<div class="ev">${esc(t)}</div>`).join("")}</div>`; };
+  const cs = card(`<h2>A semana</h2><p class="hint">Quantas missões do dia você marcou. Dia sem registro não é falha: é só um dia de que eu não fiquei sabendo.</p>
+    <div class="rolar"><div class="semana curta">${(P.semana||[]).map(cel).join("")}</div></div>
+    <div class="frtit">Missões desta semana</div>` +
+    P.frentes.map(f => f.semana.map(t => `<div class="niv"><span class="nl"><span class="dot" style="background:${pfCor(f.id)}"></span>${esc(f.nome)}</span><span>${esc(t)}</span></div>`).join("")).join(""));
+  app.appendChild(cs);
+  /* as 8 frentes: a missão do ano no alto e, descendo, o ciclo, o mês, a semana e o dia (cada um culmina no de cima) */
+  app.insertAdjacentHTML("beforeend", `<div class="sectitle">As 8 frentes, do ano ao dia</div>`);
+  const g = document.createElement("div"); g.className = "grid g2"; app.appendChild(g);
+  const cic = (P.ciclos||[]).find(c => c.atual), cicRot = cic ? ((/^Ciclo \d+/.exec(cic.nome) || ["Ciclo"])[0]) : "Ciclo", mesRot = MESESL[X.d.getMonth()];
+  const vazio = t => `<span class="vazio">${t}</span>`;
+  P.frentes.forEach(f => {
+    const dcf = f.dia.length ? dicaDe(f.id) : null;
+    const dia = f.dia.length ? f.dia.map(t => esc(t.replace(/^[^:]{2,40}:\s+/, ""))).join("<br>") +
+        (dcf ? `<span class="dicaf">${esc(dcf.texto)}${dcf.link ? ` <a href="${esc(dcf.link)}" target="_blank" rel="noopener">${esc(dcf.rotulo)} ↗</a>` : ""}</span>` : "")
+      : vazio(f.entra ? `Entra no dia a dia em ${ddmm(parseD(f.entra))}/${ano(parseD(f.entra))}.` : "Sem missão diária: anda pela semana e pelo mês.");
+    const linhas = [[cicRot, f.ciclo ? esc(f.ciclo) : vazio("Sem missão neste ciclo."), ""], [mesRot, f.mes ? esc(f.mes) : vazio("Sem missão neste mês."), ""],
+      ["Semana", f.semana.length ? f.semana.map(esc).join("<br>") : vazio("Sem missão nesta semana."), ""], [X.rot, dia, " hoje"]];
+    const el = card(`<h2>${esc(f.nome)}${f.listadas14 ? chip(f.feitas14 === f.listadas14 ? "good" : f.feitas14 ? "warn" : "mute", `${f.feitas14} de ${f.listadas14} em 14 dias`) : ""}</h2>
+      <div class="alvo"><span class="nl">Até ${ddmm(fim)}/${fim.getFullYear()}</span>${esc(f.anual)}</div>` +
+      linhas.map(([n, t, c]) => `<div class="niv${c}"><span class="nl">${esc(n)}</span><span>${t}</span></div>`).join(""), "frente");
+    el.style.setProperty("--fr", pfCor(f.id)); g.appendChild(el); });
+  /* o caminho: os ciclos na linha do tempo */
+  app.insertAdjacentHTML("beforeend", `<div class="sectitle">O caminho até dezembro de ${fim.getFullYear()}</div>`);
+  const tam = Math.max(1, diasEntre(ini, fim)), pos = d => Math.max(0, Math.min(100, diasEntre(ini, d) / tam * 100));
+  const CC = ["var(--s1)","var(--s3)","var(--s7)"], dg = t => esc(t).replace(/\d+/g, n => `<span class="dg">${n}</span>`);
+  const marcos = []; for(let d = new Date(ini.getFullYear(), ini.getMonth()+1, 1); d <= fim; d = new Date(d.getFullYear(), d.getMonth()+1, 1)) marcos.push(d);
+  app.appendChild(card(`<h2>Os ciclos</h2><p class="hint">Cada ciclo fecha numa entrega por frente. A linha dourada é hoje.</p>
+    <div class="linhap">${(P.ciclos||[]).map((c,i) => { const a = pos(parseD(c.ini)), b = pos(parseD(c.fim)); return `<span class="seg${c.atual ? " atual" : ""}" style="left:${a}%;width:${Math.max(1,b-a)}%;--c:${CC[i%3]}">${esc(c.nome)}</span>`; }).join("")}<i class="agora" style="left:${pos(X.d)}%"></i></div>
+    <div class="linhapm">${marcos.map((d,i) => innerWidth <= 640 && i%2 ? "" : `<span style="left:${pos(d)}%">${MESESL[d.getMonth()].slice(0,3)}</span>`).join("")}</div>` +
+    (P.ciclos||[]).map((c,i) => `<div class="papel"><span class="ix" style="color:${CC[i%3]}">${i+1}</span><div><b>${dg(c.nome)}</b><span>${ddmm(parseD(c.ini))}/${ano(parseD(c.ini))} a ${ddmm(parseD(c.fim))}/${ano(parseD(c.fim))}${c.atual ? " · é o de agora" : ""}</span></div></div>`).join("")));
+  /* mês a mês: agora (este mês e o próximo, todas as frentes) ou o ano inteiro de uma frente */
+  const fr = ESTADO.planoFr || "", chaves = Object.keys(P.meses||{}).sort(), mesAtual = P.hoje.data.slice(0,7);
+  const mostra = fr ? chaves : chaves.filter(k => k >= mesAtual).slice(0, 2);
+  const cm = card(`<h2>Mês a mês</h2><p class="hint">${fr ? "O ano inteiro desta frente." : "Este mês e o próximo, com todas as frentes. Toque numa frente para ver o ano inteiro dela."}</p>
+    <div class="filters"><button class="fbtn" data-f="" aria-pressed="${!fr}">Agora</button>${P.frentes.map(f => `<button class="fbtn" data-f="${esc(f.id)}" aria-pressed="${fr===f.id}"><span class="dot" style="background:${pfCor(f.id)}"></span>${esc(f.nome)}</button>`).join("")}</div>
+    <div class="meses${fr ? "" : " dois"}">` + mostra.map(k => { const d = parseD(k + "-01"), M = P.meses[k] || {};
+      const corpo = fr ? `<div class="it sd"><span>${M[fr] ? esc(M[fr]) : `<span class="meta">Nada marcado.</span>`}</span></div>`
+        : P.frentes.filter(f => M[f.id]).map(f => `<div class="it sd"><span><span class="dot" style="background:${pfCor(f.id)};margin-right:6px"></span><strong>${esc(f.nome)}:</strong> ${esc(M[f.id])}</span></div>`).join("");
+      return `<div class="mes${k < mesAtual ? " vazio" : ""}"><h3>${MESESL[d.getMonth()][0].toUpperCase() + MESESL[d.getMonth()].slice(1)}<small>${k === mesAtual ? "agora" : d.getFullYear()}</small></h3>${corpo}</div>`; }).join("") + `</div>`);
+  cm.style.marginTop = "14px"; app.appendChild(cm);
+  cm.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { ESTADO.planoFr = b.dataset.f; render(false); });
+  /* as palavras */
+  const cp = card(`<h2>Como falar com o plano</h2><p class="hint">No grupo Agenda, com estas palavras.</p>` +
+    [["normal · folgado · apertado", "De manhã: você diz como é o dia e a lista se ajusta."], ["fiz tudo · fiz 1 3 · não deu", "Marca o que foi feito (ou toque no quadrado, aqui no painel). Missão do dia que não foi feita não vira dívida."],
+     ["missões · placar", "A lista de hoje e o placar da semana."], ["missões da semana · do mês · do ciclo · do ano", "Os outros níveis."]]
+      .map(([a, b]) => `<div class="niv pal"><span><b>${a}</b><br>${b}</span></div>`).join(""));
+  cp.style.marginTop = "14px"; app.appendChild(cp);
+}
+
+/* ================= AGENDA ================= */
+/* a semana em linha (parte 3 do plano, 13/12/2026): hoje e os 6 dias seguintes, hoje em destaque, cor pelo tipo */
+function semanaCard(agora){
+  const todos = eventos().filter(e => !ehAuto(e)), h0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const dias = [...Array(7)].map((_, i) => new Date(h0.getFullYear(), h0.getMonth(), h0.getDate() + i));
+  const doDia = d => todos.filter(e => e.dia_todo ? (e.d <= d && (e.f || e.d) > d) : e.d.toDateString() === d.toDateString()).sort((a,b) => (a.dia_todo?0:1) - (b.dia_todo?0:1) || a.d - b.d);
+  const el = card(`<h2>A semana</h2><p class="hint">Hoje e os próximos 6 dias. Azul é compromisso, laranja é pagamento, verde é Fundação, cinza repete toda semana.</p><div class="rolar"><div class="semana">` +
+    dias.map((d, i) => { const ev = doDia(d);
+      return `<div class="dia${i===0?" hoje":""}"><div class="dn">${i===0 ? "hoje" : i===1 ? "amanhã" : DIASL[d.getDay()]}</div><div class="dd">${ddmm(d)}</div>` +
+        (ev.length ? ev.slice(0,6).map(e => `<div class="ev ${tipoEv(e)}"><b>${e.dia_todo ? "dia todo" : hhmm(e.d)}</b>${esc(e.titulo)}</div>`).join("") + (ev.length > 6 ? `<div class="livre">+${ev.length-6}</div>` : "")
+         : `<div class="livre">livre</div>`) + `</div>`; }).join("") + `</div></div>`);
+  el.style.marginBottom = "14px";
+  return el;
+}
+function vAgenda(app){
+  const agora = new Date(), F = FX;
+  app.insertAdjacentHTML("beforeend", `<h1>Agenda</h1><p class="sub">Do seu Google Agenda${D.agenda&&D.agenda.quando?` · lido ${rotuloDia(parseD(D.agenda.quando),agora).toLowerCase()} às ${hhmm(parseD(D.agenda.quando))}`:""}${D.agenda&&D.agenda.erro?" · a última leitura falhou, mostrando a anterior":""}</p>` + atalhoDe("Google Agenda"));
+  const pags7 = F.agenda.sem7.filter(ehPag);
+  faixa(app, [["Hoje", F.agenda.hojeEv.length ? pl(F.agenda.hojeEv.length,"compromisso","compromissos") : "livre", F.agenda.prox ? `próximo: ${esc(F.agenda.prox.titulo)}` : ""],
+              ["Próximos 7 dias", pl(F.agenda.sem7.length - pags7.length,"compromisso","compromissos"), "sem contar os pagamentos"],
+              ["Pagamentos em 7 dias", pl(pags7.length,"pagamento","pagamentos"), pags7.slice(0,2).map(e=>esc(e.titulo)).join(" · ")]]);
+  const c = card(`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 id="calt" style="font-size:18px"></h2><div style="display:flex;gap:6px"><button class="fbtn" id="cp" aria-label="mês anterior">‹</button><button class="fbtn" id="ch">Hoje</button><button class="fbtn" id="cn" aria-label="próximo mês">›</button></div></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>compromisso</span><span><i style="background:var(--s2)"></i>pagamento</span><span><i style="background:var(--s3)"></i>Fundação</span><span><i style="background:var(--axis)"></i>repete toda semana</span></div><div id="cal" class="cal"></div>`);
+  app.appendChild(semanaCard(agora));
+  app.appendChild(c);
+  if(!ESTADO.calBase) ESTADO.calBase = new Date(agora.getFullYear(), agora.getMonth(), 1);
+  const todos = eventos().filter(e => !ehAuto(e));
+  const desenha = () => { const base = ESTADO.calBase;
+    $("#calt").textContent = `${MESESL[base.getMonth()][0].toUpperCase()+MESESL[base.getMonth()].slice(1)} de ${base.getFullYear()}`;
+    const ini = new Date(base); ini.setDate(1 - ini.getDay());
+    let h = DIAS.map(d=>`<div class="h">${d}</div>`).join("");
+    for(let i=0;i<42;i++){ const d = new Date(ini); d.setDate(ini.getDate()+i);
+      if(i===35 && d.getMonth()!==base.getMonth()) break;
+      const doDia = todos.filter(e => e.d.toDateString()===d.toDateString());
+      h += `<div class="d ${d.getMonth()!==base.getMonth()?"out":""} ${d.toDateString()===agora.toDateString()?"today":""}" data-t="${+d}"><span class="num">${d.getDate()}</span>${doDia.slice(0,4).map(e=>`<span class="e ${tipoEv(e)}">${e.dia_todo?"":hhmm(e.d)+" "}${esc(e.titulo)}</span>`).join("")}${doDia.length>4?`<span class="mais">+${doDia.length-4}</span>`:""}</div>`; }
+    $("#cal").innerHTML = h;
+    $("#cal").querySelectorAll(".d").forEach(el => { const d = new Date(+el.dataset.t); const doDia = todos.filter(e => e.d.toDateString()===d.toDateString());
+      if(doDia.length) hover(el, () => `<b>${DIASL[d.getDay()]} ${ddmm(d)}</b><br>` + doDia.map(e=>`${horaEvt(e)} · ${esc(e.titulo)}`).join("<br>")); });
+  };
+  $("#cp").onclick = () => { ESTADO.calBase = new Date(ESTADO.calBase.getFullYear(), ESTADO.calBase.getMonth()-1, 1); desenha(); };
+  $("#cn").onclick = () => { ESTADO.calBase = new Date(ESTADO.calBase.getFullYear(), ESTADO.calBase.getMonth()+1, 1); desenha(); };
+  $("#ch").onclick = () => { ESTADO.calBase = new Date(agora.getFullYear(), agora.getMonth(), 1); desenha(); };
+  desenha();
+  const g = document.createElement("div"); g.className = "grid g2 section"; app.appendChild(g);
+  const ev = eventosFuturos().filter(e => !ehAuto(e) && (ESTADO.agRep || !e.repete) && diasEntre(agora,e.d) <= 14);
+  const porDia = {}; ev.forEach(e => (porDia[iso(e.d)] = porDia[iso(e.d)] || []).push(e));
+  const l = card(`<h2>Próximos 14 dias</h2><div class="filters" style="margin-top:10px"><button class="fbtn" aria-pressed="${ESTADO.agRep}" id="rep">Mostrar o que repete</button></div>` +
+    (Object.keys(porDia).sort().map(k => { const d = parseD(k);
+      return `<div class="daylabel ${diasEntre(agora,d)===0?"today":""}">${rotuloDia(d,agora)}${Math.abs(diasEntre(agora,d))<=1?" · "+ddmm(d):""}</div>` +
+        porDia[k].map(e => `<div class="evt ${tipoEv(e)}"><span class="bar"></span><span class="when">${horaEvt(e)}</span><div class="txt">${esc(e.titulo)}${e.local?`<div class="meta">${esc(e.local)}</div>`:""}</div></div>`).join(""); }).join("") || `<div class="empty">Nada marcado.</div>`));
+  g.appendChild(l); $("#rep", l).onclick = () => { ESTADO.agRep = !ESTADO.agRep; render(); };
+  const lemb = D.rotinas.filter(r => /^(Lembrete|Mensagem)/.test(r.tipo) && r.prox && r.estado!=="Disabled").sort((a,b)=>a.prox<b.prox?-1:1);
+  if(lemb.length) g.appendChild(card(`<h2>Avisos automáticos marcados</h2><p class="hint">Saem sozinhos no WhatsApp</p><ul class="list">${lemb.map(r=>`<li><span class="when">${ddmm(parseD(r.prox))}</span><div class="txt">${esc(r.titulo)}<div class="meta">${hhmm(parseD(r.prox))}</div></div></li>`).join("")}</ul>`));
+  else g.className = "grid section";   /* sem aviso marcado: a lista dos 14 dias ocupa a largura toda */
+}
+
+/* ================= FUNDAÇÃO (pedido dele, Agenda 13/12/2026 12:23) =================
+   "uma área fundação logosófica com todas as tarefas de lá e uma organização profunda dela". O fixo vem de
+   FUNDAÇÃO LOGOSÓFICA/FRENTES/fundacao.json; as tarefas, do robô nº 117 ("tarefa da fundação: ..."). */
+const FR = {caminhos:["Caminhos do Mundo","var(--s1)"], expansao:["Comissão de Expansão","var(--s3)"], sj:["Setor Juvenil","var(--s2)"],
+  tertulia:["Tertúlia","var(--s5)"], nucleo:["Núcleo","var(--s7)"], geral:["Geral","var(--other)"], recesso:["Recesso","var(--axis)"]};
+const frNome = k => (FR[k]||FR.geral)[0], frCor = k => (FR[k]||FR.geral)[1];
+const FR_CURTO = {expansao:"Expansão", caminhos:"Caminhos", sj:"Setor Juvenil", tertulia:"Tertúlia", nucleo:"Núcleo"};
+const ETAPA = {2:"começar", 3:"escutar", 4:"conviver", 5:"convidar", 6:"recesso", 7:"acolher", 8:"ir até eles", 9:"reencontrar", 10:"fechar"};
+function prazoChip(t, hoje){
+  if(t.situacao === "feita") return chip("good", "feita" + (t.feita ? " em " + ddmm(parseD(t.feita)) : ""));
+  if(!t.prazo) return t.situacao === "espera" ? chip("mute", "esperando") : chip("mute", "sem prazo");
+  const d = parseD(t.prazo), n = diasEntre(hoje, d);
+  return chip(n < 0 ? "crit" : n <= 7 ? "warn" : "info", n < 0 ? `passou ${ddmm(d)}` : n === 0 ? "hoje" : `até ${ddmm(d)}${d.getFullYear() !== hoje.getFullYear() ? "/" + String(d.getFullYear()).slice(2) : ""}`);
+}
+function vFundacao(app){
+  const F = D.fundacao || {}, hoje = new Date(), T = F.tarefas || [];
+  app.insertAdjacentHTML("beforeend", `<h1>Fundação Logosófica</h1><p class="sub">Seus papéis em 2027, as frentes, as tarefas e o ano mês a mês</p>`);
+  if(F.erro || !F.frentes){ app.appendChild(card(`<p class="hint">Os dados da Fundação não vieram nesta atualização.</p>`)); return; }
+  const abertas = T.filter(t => t.situacao !== "feita"), espera = abertas.filter(t => t.situacao === "espera");
+  const comPrazo = abertas.filter(t => t.prazo && t.situacao !== "espera").sort((a,b) => a.prazo < b.prazo ? -1 : 1);
+  const futuros = [...(F.cronograma_2027||[]).map(c => ({d:parseD(c.data), t:c.titulo, fr:c.frente})),
+    ...(F.eventos||[]).map(e => ({d:parseD(e.ini), t:e.titulo, fr:"geral"}))].filter(x => x.d && diasEntre(hoje, x.d) >= 0).sort((a,b) => a.d - b.d);
+  const px = futuros[0], pp = comPrazo[0];
+  faixa(app, [["Tarefas em aberto", String(abertas.length), espera.length ? `${pl(espera.length,"esperando","esperando")} outra pessoa` : "todas com você"],
+    ["Próximo prazo", pp ? ddmm(parseD(pp.prazo)) : "—", pp ? esc(pp.texto) : "nenhum"],
+    ["Próximo na Fundação", px ? ddmm(px.d) + (px.d.getFullYear() !== hoje.getFullYear() ? "/" + String(px.d.getFullYear()).slice(2) : "") : "—", px ? esc(px.t) : ""]]);
+  /* papéis */
+  app.appendChild(card(`<h2>Seus papéis em 2027</h2>` + (F.papeis_2027||[]).map((p,i) =>
+    `<div class="papel"><span class="ix" style="color:${frCor(p.frente)}">${i+1}</span><div><b>${esc(p.papel).replace(/\d+/g, n => `<span class="dg">${n}</span>`)}</b><span>${esc(p.com)}</span></div></div>`).join("")));
+  /* tarefas */
+  const ver = ESTADO.fundVer || "abertas", lista = T.filter(t => ver === "feitas" ? t.situacao === "feita" : t.situacao !== "feita");
+  const ordem = ["caminhos","expansao","sj","tertulia","nucleo","geral"], por = {};
+  lista.forEach(t => (por[t.frente] = por[t.frente] || []).push(t));
+  const tc = card(`<h2>Tarefas</h2><div class="filters" style="margin-top:10px"><button class="fbtn" data-v="abertas" aria-pressed="${ver==="abertas"}">Em aberto (${abertas.length})</button><button class="fbtn" data-v="feitas" aria-pressed="${ver==="feitas"}">Feitas (${T.length - abertas.length})</button></div>` +
+    (ordem.filter(k => por[k]).map(k => `<div class="frtit"><span class="dot" style="background:${frCor(k)}"></span>${esc(frNome(k))}</div>` +
+      por[k].sort((a,b) => (a.prazo||"9999") < (b.prazo||"9999") ? -1 : 1).map(t => `<div class="tar${t.situacao==="feita"?" feita":""}"><span class="nn">${t.n}</span><div><div class="tx">${esc(t.texto)}</div><div class="meta">${t.situacao==="espera" ? "esperando: " + esc(t.dono) : esc(t.dono||"")}</div></div>${prazoChip(t, hoje)}</div>`).join("")).join("")
+     || `<div class="empty">${ver==="feitas" ? "Nenhuma feita ainda." : "Nenhuma em aberto."}</div>`) +
+    `<p class="hint" style="margin:14px 0 0">No Agenda: <b>tarefa da fundação: …</b> (com <b>até 20/12</b>, se tiver prazo) anota; <b>feito fundação 3</b> marca feita; <b>tarefas da fundação</b> lista. É o robô nº 117.</p>`);
+  app.appendChild(tc);
+  tc.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { ESTADO.fundVer = b.dataset.v; render(false); });
+  /* frentes */
+  app.insertAdjacentHTML("beforeend", `<div class="sectitle">As frentes</div>`);
+  const g = document.createElement("div"); g.className = "grid g2"; app.appendChild(g);
+  (F.frentes||[]).forEach(f => { const n = abertas.filter(t => t.frente === f.id).length;
+    const el = card(`<h2>${esc(f.nome)}${n ? chip("warn", pl(n,"tarefa","tarefas")) : chip("good","em dia")}</h2><div class="quando">${esc(f.quando)}</div>
+      <p><span class="meta">Seu papel</span><br>${esc(f.papel)}</p><p><span class="meta">Como está</span><br>${esc(f.estado)}</p><p class="meta" style="margin-top:10px">${esc(f.grupo)}</p>`, "frente");
+    el.style.setProperty("--fr", frCor(f.id)); g.appendChild(el); });
+  /* o ano de 2027 */
+  app.insertAdjacentHTML("beforeend", `<div class="sectitle">O ano de 2027</div>`);
+  const ano = 2027, ini = new Date(ano,0,1), tam = 365, pos = d => Math.max(0, Math.min(100, diasEntre(ini, d) / tam * 100));
+  const linhas = ["sj","expansao","nucleo","tertulia","caminhos"];
+  const cron = (F.cronograma_2027||[]).map(c => ({...c, d:parseD(c.data)}));
+  const usadas = [];
+  let gh = `<div class="nm"></div><div class="ms">${MESESL.map(m => `<span>${innerWidth <= 640 ? m[0].toUpperCase() : m.slice(0,3)}</span>`).join("")}</div>`;
+  linhas.forEach(k => {
+    const pers = (F.periodos_2027||[]).filter(p => p.frente === k || (k === "sj" && p.frente === "recesso"));
+    const pts = cron.filter(c => c.frente === k);
+    if(!pers.length && !pts.length) return;
+    usadas.push(k);
+    gh += `<div class="nm">${esc(FR_CURTO[k] || frNome(k))}</div><div class="trilha">` +
+      pers.map(p => { const a = pos(parseD(p.ini)), b = pos(parseD(p.fim)); return `<span class="per" title="${esc(p.nome)}" style="left:${a}%;width:${Math.max(1,b-a)}%;background:${frCor(p.frente)}"></span>`; }).join("") +
+      pts.map((c,i) => `<span class="pt" data-k="${k}" data-i="${i}" style="left:${pos(c.d)}%;background:${frCor(k)}"></span>`).join("") + `</div>`;
+  });
+  const cc = card(`<h2>Linha do ano</h2><p class="hint">As faixas são os períodos (Setor Juvenil, recesso de julho, comissão em ação, núcleo M1); cada ponto é uma data marcada. Toque num ponto para ver.</p>
+    <div class="legend">${usadas.map(k => `<span><i style="background:${frCor(k)}"></i>${esc(frNome(k))}</span>`).join("")}</div><div class="gantt" style="margin-top:12px">${gh}</div>`);
+  app.appendChild(cc);
+  cc.querySelectorAll(".pt").forEach(el => { const c = cron.filter(x => x.frente === el.dataset.k)[+el.dataset.i];
+    hover(el, () => `<b>${DIAS[c.d.getDay()]} ${ddmm(c.d)}</b> · ${esc(frNome(c.frente))}<br>${esc(c.titulo)}`); });
+  /* mês a mês */
+  const semData = F.sem_data_2027 || [];
+  const mm = card(`<h2>Mês a mês</h2><p class="hint">Da agenda da filial e do plano da comissão de Expansão (rascunho de 22/11, ainda com os ajustes do Caminhos do Mundo por vir).</p><div class="meses">` +
+    MESESL.map((m, i) => { const its = cron.filter(c => c.d.getMonth() === i).sort((a,b) => a.d - b.d), sd = semData.filter(x => +x.mes.slice(5) === i+1);
+      const etapa = ETAPA[i] || "";
+      return `<div class="mes${its.length || sd.length ? "" : " vazio"}"><h3>${m[0].toUpperCase() + m.slice(1)}${etapa ? `<small>${etapa}</small>` : ""}</h3>` +
+        (its.map(c => `<div class="it"><b><span class="dot" style="background:${frCor(c.frente)}"></span>${ddmm(c.d)}</b><span>${esc(c.titulo)}</span></div>`).join("") +
+         sd.map(x => `<div class="it sd"><span><span class="dot" style="background:${frCor(x.frente)};margin-right:6px"></span>${esc(x.titulo)} <span class="tag">data a definir</span></span></div>`).join("")
+         || `<div class="meta">${i === 6 ? "Recesso: só a mensagem de boas-vindas aos novos." : i === 11 ? "Culminação e férias." : "Nada marcado."}</div>`) + `</div>`; }).join("") + `</div>`);
+  app.appendChild(mm);
+  /* agenda e documentos */
+  const g2 = document.createElement("div"); g2.className = "grid g2 section"; app.appendChild(g2);
+  const ev = (F.eventos||[]).map(e => ({...e, d:parseD(e.ini)})).filter(e => e.d && diasEntre(hoje, e.d) >= -7);
+  g2.appendChild(card(`<h2>No seu Google Agenda</h2><p class="hint">O que tem nome da Fundação, das frentes ou das pessoas de lá</p>` +
+    (ev.length ? `<ul class="list">${ev.slice(0,10).map(e => `<li><span class="when">${ddmm(e.d)}</span><div class="txt">${esc(e.titulo)}${e.repete ? `<div class="meta">repete</div>` : ""}</div></li>`).join("")}</ul>` : `<div class="empty">Nada da Fundação marcado.</div>`)));
+  g2.appendChild(card(`<h2>Documentos do planejamento</h2><p class="hint">No computador, em FUNDAÇÃO LOGOSÓFICA/FRENTES. Peça no Agenda que eu mando.</p><ul class="list">` +
+    (F.documentos||[]).map(d => `<li><span class="dot" style="background:${frCor(d.frente)};margin-top:6px"></span><div class="txt">${esc(d.nome)}<div class="meta">${esc(d.quando)} · ${esc(d.onde)}</div></div></li>`).join("") + `</ul>`));
+}
+
+/* ================= CITAÇÕES (23/12/2026) =================
+   Pedido dele no terminal: a última aba, "sem nada específico, sem objetivo", só para ler. Letra 40% maior que a da página
+   (15px -> 21px). Curta aparece inteira; do tamanho de uma página mostra o começo, abre para ler e volta (o voltar do
+   celular também fecha). Os textos vêm de FERRAMENTAS/logosofia/citacoes.py. */
+const CIT_LONGA = 900;
+const citTexto = t => String(t).split(/\n+/).filter(p => p.trim()).map(p => `<p>${esc(p)}</p>`).join("");
+const citFonte = f => { const l = String(f).split(/\n+/).filter(x => x.trim()); return `<footer><b>${esc(l[0]||"")}</b>${l.slice(1).map(x => `<span>${esc(x)}</span>`).join("")}</footer>`; };
+function abrirCitacao(c){
+  const m = document.createElement("div"); m.className = "modal"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","Citação");
+  m.innerHTML = `<div class="folha cit"><button class="fechar" type="button">‹ Voltar</button><blockquote>${citTexto(c.texto)}</blockquote>${citFonte(c.fonte)}</div>`;
+  const antes = document.activeElement, rolagem = document.body.style.overflow;
+  const some = () => { m.remove(); document.body.style.overflow = rolagem; removeEventListener("popstate", some); document.removeEventListener("keydown", tecla); if(antes && antes.focus) antes.focus({preventScroll:true}); };
+  const volta = () => history.back(), tecla = e => { if(e.key === "Escape") volta(); };
+  history.pushState({citacao:c.n}, ""); addEventListener("popstate", some); document.addEventListener("keydown", tecla);
+  m.onclick = e => { if(e.target === m) volta(); }; m.querySelector(".fechar").onclick = volta;
+  document.body.style.overflow = "hidden"; document.body.appendChild(m); m.querySelector(".fechar").focus();
+}
+function vCitacoes(app){
+  const L = Array.isArray(D.citacoes) ? D.citacoes : [];
+  app.insertAdjacentHTML("beforeend", `<h1>Citações</h1><p class="sub">Trechos da Logosofia, para ler</p>`);
+  if(!L.length){ app.appendChild(card(`<div class="empty">Nenhuma citação guardada.</div>`)); return; }
+  L.forEach(c => { const longa = c.texto.length > CIT_LONGA;
+    const el = card(`<blockquote>${citTexto(c.texto)}</blockquote>${longa ? `<button class="abre" type="button">Ler inteira ›</button>` : ""}${citFonte(c.fonte)}`, "cit" + (longa ? " longa" : ""));
+    if(longa) el.onclick = () => abrirCitacao(c);
+    app.appendChild(el); });
+}
+
+/* ================= DINHEIRO ================= */
+function vDinheiro(app){
+  const f = D.financas || {}, pv = f.painel || {}, F = FX, agora = new Date(), an = f.analise || {};
+  const per = an.periodo;
+  app.insertAdjacentHTML("beforeend", `<h1>Dinheiro</h1><p class="sub">${per?`${per.lancamentos} lançamentos de ${ddmm(parseD(per.ini))} a ${ddmm(parseD(per.fim))}, da planilha oficial`:"Da planilha oficial, só leitura"}${f.quando?` · lida às ${hhmm(parseD(f.quando))}`:""}${f.erro?" · a última leitura falhou, mostrando a anterior":""}</p>` + atalhoDe("Asaas"));
+  if(an.meses && an.meses.length) dinheiroDetalhado(app, an, F);
+  const g = document.createElement("div"); g.className = "grid g2 section"; app.appendChild(g);
+  const cp = f.compromissos;
+  if(cp){
+    const conta = pv["Dinheiro em contas"] || 0, cx = pv["Aplicações (CDB/RDB Nubank)"] || 0;
+    const Mes = s => s[0].toUpperCase()+s.slice(1);
+    const totM1 = cp.atrasado.total + cp.este_mes.total, sobra1 = conta - totM1, sobra2 = sobra1 - cp.prox_mes.total;
+    const lista = itens => `<table><tbody>${itens.map(i=>`<tr><td>${esc(i.desc)}<div class="meta">${esc(i.como)}</div></td><td class="num" style="font-weight:600">${brl(i.valor,true)}</td></tr>`).join("")}</tbody></table>`;
+    const cor = v => v>=0 ? "var(--goodtx)" : "var(--crittx)";
+    const bloco = (titulo, total, corpo, rotSobra, sobra, conta_txt) => `<div class="card" style="box-shadow:none">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 style="font-size:20px">${titulo}</h2><div class="big" style="font-size:28px">${brl(total,true)}</div></div>
+        <div style="margin-top:8px">${corpo}</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:2px solid var(--grid);display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div><b>${rotSobra}</b><div class="meta">${conta_txt}</div></div><div style="font-size:22px;font-weight:720;white-space:nowrap;color:${cor(sobra)}">${brl(sobra,true)}</div></div></div>`;
+    const corpo1 = (cp.atrasado.itens.length ? `<div class="meta" style="font-weight:700;margin:4px 0;color:var(--crittx)">ATRASADO (já devia ter saído) · ${brl(cp.atrasado.total,true)}</div>${lista(cp.atrasado.itens)}` : "")
+      + `<div class="meta" style="font-weight:700;margin:10px 0 4px">ATÉ O FIM DE ${cp.mes_nome.toUpperCase()} · ${brl(cp.este_mes.total,true)}</div>${lista(cp.este_mes.itens)}`;
+    const corpo2 = lista(cp.prox_mes.itens);
+    const ccp = card(`<div class="top"><span class="topic">${icone("dinheiro")}Já comprometido de verdade</span>${chip(sobra2>=0?"good":"crit", sobra2>=0?"as contas cobrem":"falta em conta")}</div>
+      <div class="headline" style="margin-top:10px">${Mes(cp.mes_nome)} ${brl(totM1,true)} + ${Mes(cp.prox_nome)} ${brl(cp.prox_mes.total,true)} = ${brl(cp.total,true)}</div>
+      <div class="detline">Hoje nas contas (Nubank + Asaas): ${brl(conta,true)} · na Caixinha: ${brl(cx,true)}${f.garantia!=null && f.garantia < cx ? ` (${brl(f.garantia,true)} de garantia do cartão, ${brl(cx-f.garantia,true)} livres)` : ""}</div>
+      <div class="grid g2" style="margin-top:12px">
+        ${bloco(Mes(cp.mes_nome), totM1, corpo1, "Sobra depois de "+cp.mes_nome, sobra1, `${brl(conta,true)} − ${brl(totM1,true)}`)}
+        ${bloco(Mes(cp.prox_nome), cp.prox_mes.total, corpo2, "Sobra depois de "+cp.prox_nome, sobra2, `sobra de ${cp.mes_nome} − ${brl(cp.prox_mes.total,true)} · com a Caixinha: ${brl(sobra2+cx,true)}`)}
+      </div>
+      <div class="note">Sem duplicar: compra e assinatura no cartão só contam dentro da fatura. A fatura de ${esc(cp.prox_nome)} é estimada com as parcelas que já caem nela + todas as assinaturas de cartão ativas (cancelou, sai da aba Fixas). O que tem a receber não entra.</div>`);
+    ccp.style.gridColumn = "1 / -1"; g.appendChild(ccp);
+  }
+  const gr = f.gasto_real;
+  if(gr){
+    const M = gr.mes_nome[0].toUpperCase()+gr.mes_nome.slice(1), totM1 = cp ? cp.atrasado.total + cp.este_mes.total : null;
+    const cgr = card(`<div class="top"><span class="topic">${icone("gasto")}Gasto real de ${esc(gr.mes_nome)}</span>${chip("info","só o que nasceu em "+gr.mes_nome)}</div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap"><div class="big" style="font-size:40px">${brl(gr.total,true)}</div>
+      <div class="detline">${totM1!=null?`Dos ${brl(totM1,true)} que saem em ${esc(gr.mes_nome)}, só isto é compra nova do mês. O resto é dívida de antes.`:""}</div></div>
+      <div class="grid g2" style="margin-top:12px"><div class="card stat"><div class="lab">Já pago (Pix e débito)</div><div class="v">${brl(gr.pago,true)}</div></div>
+      <div class="card stat"><div class="lab">No cartão (vai para a fatura)</div><div class="v">${brl(gr.no_cartao,true)}</div></div></div>
+      <table style="margin-top:10px"><tbody>${gr.itens.map(i=>`<tr><td style="color:var(--ink2);width:60px">${ddmm(parseD(i.data))}</td><td>${esc(i.desc)}<div class="meta">${esc(i.categoria)} · ${i.cartao?"cartão":"pago"}</div></td><td class="num" style="font-weight:600">${brl(i.valor,true)}</td></tr>`).join("") || `<tr><td>Nada ainda.</td></tr>`}</tbody></table>
+      <div class="note">Conta compra feita e dívida contraída de 1º de ${esc(gr.mes_nome)} até hoje, paga ou não. Não entram parcelas e faturas de compras de antes${gr.fora.length?` (${brl(gr.fora_total,true)}: ${gr.fora.map(x=>esc(x.desc.split(" (")[0])).join("; ")})`:""}. Compra parcelada feita no mês entra pelo valor inteiro.</div>`);
+    cgr.style.gridColumn = "1 / -1"; g.appendChild(cgr);
+  }
+  g.appendChild(factCard("dinheiro","Patrimônio líquido", F.pat, `<div class="big">${brl(F.pat.atual)}</div><div class="chart" id="plh"></div><div class="note">O que sobra se pagar tudo e receber tudo. Um ponto por dia.</div>`));
+  linha($("#plh", g), F.pat.hist, {h:150, fmt: v => brl(v), aria:"patrimônio líquido"});
+  const tem = [["Conta", pv["Dinheiro em contas"]], ["Asaas", pv["Conta Asaas"]], ["Caixinha", pv["Aplicações (CDB/RDB Nubank)"]], ["Estoque", pv["Estoque para revenda (custo pago)"]], ["A receber", pv["(+) A receber (pessoas e plataforma)"]]].filter(x=>x[1]);
+  const deve = [["Fatura Nubank", pv["(−) Fatura Nubank em aberto"]], ["Parcelas e dívidas", pv["(−) Parcelas e dívidas (Pix / boleto)"]], ["Parcelas no cartão", pv["(−) Parcelas futuras no cartão"]]].filter(x=>x[1]);
+  const tt = tem.reduce((a,b)=>a+b[1],0), td = deve.reduce((a,b)=>a+b[1],0), mx = Math.max(tt,td,1);
+  const pilha = (nome, itens, tot, cores) => `<div style="margin:14px 0 6px;display:flex;justify-content:space-between;font-size:14px"><b>${nome}</b><b>${brl(tot)}</b></div>
+    <div style="display:flex;gap:2px;height:26px;width:${(tot/mx*100).toFixed(1)}%;border-radius:7px;overflow:hidden">${itens.map((x,i)=>`<div class="seg" data-t="${esc(x[0])}: ${brl(x[1])}" style="flex:${x[1]};background:var(${cores[i]})"></div>`).join("")}</div>
+    <div class="legend" style="margin-top:6px">${itens.map((x,i)=>`<span><i style="background:var(${cores[i]})"></i>${esc(x[0])} <b>${brl(x[1])}</b></span>`).join("")}</div>`;
+  const ctd = card(`<div class="top"><span class="topic">${icone("dinheiro")}Tem × deve</span>${chip(tt>td?"good":"crit", tt>td?"tem mais do que deve":"deve mais do que tem")}</div>
+    <div class="headline" style="margin-top:10px">Você tem ${brl(tt)} e deve ${brl(td)}</div><div class="detline">A diferença é o patrimônio líquido: ${brl(tt-td)}. ${tt?Math.round(((pv["Aplicações (CDB/RDB Nubank)"]||0)/tt)*100):0}% do que você tem está na Caixinha.</div>` +
+    pilha("Tem (e vai receber)", tem, tt, ["--s1","--s6","--s3","--s7","--s5"]) + pilha("Deve", deve, td, ["--s2","--s8","--s4"]));
+  g.appendChild(ctd); ctd.querySelectorAll(".seg").forEach(s => hover(s, () => esc(s.dataset.t)));
+  const h0 = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+  const prox = (f.abertos||[]).filter(x => x.data && parseD(x.data) >= h0).slice(0,12);
+  const c5 = factCard("conta","Próximas contas e recebimentos", F.contas, `<table><tbody>${prox.map(x=>`<tr><td style="color:var(--ink2);width:60px">${ddmm(parseD(x.data))}</td><td>${esc(x.desc)}<div class="meta">${esc(x.tipo)}</div></td><td class="num" style="font-weight:600;color:${/receber/i.test(x.tipo)?"var(--goodtx)":"var(--ink)"}">${/receber/i.test(x.tipo)?"+":""}${brl(x.valor,true)}</td></tr>`).join("")}</tbody></table>` +
+    (F.contas.venc.length?`<details><summary>Ver as ${F.contas.venc.length} atrasadas</summary><ul>${F.contas.venc.map(x=>`<li>${ddmm(parseD(x.data))} · ${esc(x.desc)} · ${brl(x.valor,true)}</li>`).join("")}</ul></details>`:""));
+  c5.style.gridColumn = "1 / -1"; g.appendChild(c5);
+  const as = f.assinaturas || [], tas = as.reduce((a,b)=>a+(b.valor||0),0);
+  const cas = card(`<div class="top"><span class="topic">${icone("conta")}Assinaturas ativas</span>${chip("info", as.length+" ativas")}</div>
+    <div class="headline" style="margin-top:10px">${as.length?`${brl(tas)} por mês em ${as.length} assinaturas e contas fixas`:"Nenhuma assinatura na planilha"}</div>
+    <div class="detline" style="margin-bottom:6px">Da aba Fixas da planilha; as canceladas ficam de fora.</div>
+    <table><tbody><tr><td></td><td class="meta">assinatura</td><td class="num meta">por mês</td><td class="num meta">por ano</td></tr>${as.map(x=>`<tr><td style="color:var(--ink2);width:60px">${x.dia?"dia "+x.dia:"—"}</td><td>${esc(x.nome)}<div class="meta">${esc(x.categoria)}${x.a_confirmar?" · a confirmar":""}</div></td><td class="num" style="font-weight:600">${brl(x.valor,true)}</td><td class="num" style="color:var(--ink2)">${brl(x.valor*12)}</td></tr>`).join("")}
+    <tr><td></td><td><b>Total</b></td><td class="num"><b>${brl(tas,true)}</b></td><td class="num"><b>${brl(tas*12)}</b></td></tr></tbody></table>`);
+  cas.id = "assinaturas"; cas.style.gridColumn = "1 / -1"; g.appendChild(cas);
+  const pc = an.parcelas || [], tpc = pc.reduce((a,b)=>a+(b.valor||0),0);
+  if(pc.length){
+    const cpc = card(`<div class="top"><span class="topic">${icone("conta")}Parcelas que ainda correm</span>${chip("info", pl(pc.length,"parcela","parcelas"))}</div>
+      <div class="headline" style="margin-top:10px">${brl(tpc)} por mês em parcelas</div>
+      <div class="detline" style="margin-bottom:6px">Da aba Fixas da planilha (as quitadas ficam de fora). Quando cada uma acaba, esse valor volta para você.</div>
+      <div class="rolar"><table><tbody>${pc.map(x=>`<tr><td>${esc(x.nome)}<div class="meta">${esc(x.conta)}${x.restantes?` · faltam ${x.restantes}`:""}</div></td><td class="num" style="color:var(--ink2)">${x.fim?"até "+esc(x.fim):"—"}</td><td class="num" style="font-weight:600">${brl(x.valor,true)}</td></tr>`).join("")}</tbody></table></div>`);
+    cpc.style.gridColumn = "1 / -1"; g.appendChild(cpc);
+  }
+}
+
+/* ===== a parte ultra detalhada da aba Dinheiro (ordem dele, Agenda 13/12/2026: "dados, muitos dados, gráficos,
+   constatações de onde melhorar, pra onde tá indo o dinheiro, considerações"). Números do analise_financas.py. ===== */
+const COR_CAT = {};
+function corCat(c){ const pal = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+  if(!COR_CAT[c]) COR_CAT[c] = Object.keys(COR_CAT).length < pal.length ? `var(${pal[Object.keys(COR_CAT).length]})` : "var(--other)"; return COR_CAT[c]; }
+function dinheiroDetalhado(app, an, F){
+  const ms = an.meses, mA = ms[ms.length-1], comp = ms.filter(m=>m.completo), nomeM = m => MESESL[+m.mes.slice(5)-1];
+  an.categorias.forEach(c => corCat(c.cat));
+  const pdC = comp.length ? comp.reduce((a,m)=>a+m.por_dia,0)/comp.length : null;
+  /* 1) os números do mês */
+  const k = (lab, v, meta, cor) => `<div class="card stat"><div class="lab">${lab}</div><div class="v"${cor?` style="color:${cor}"`:""}>${v}</div>${meta?`<div class="meta">${meta}</div>`:""}</div>`;
+  app.insertAdjacentHTML("beforeend", `<div class="grid g4" style="margin-bottom:14px">
+    ${k("Patrimônio líquido", brl(F.pat.atual), F.pat.dl!=null ? `${F.pat.dl>=0?"+":"−"}${brl(Math.abs(F.pat.dl))} desde ${ddmm(F.pat.ref.x)}` : "")}
+    ${k(`Saiu em ${nomeM(mA)}`, brl(mA.gasto), `${brl(mA.por_dia)} por dia${pdC?` · média ${brl(pdC)}`:""}`)}
+    ${k(`Entrou em ${nomeM(mA)}`, brl(mA.receita), mA.salario ? `salário ${brl(mA.salario)}` : "o salário do mês ainda não caiu")}
+    ${k("Resultado do mês", brl(mA.sobra), "entrou − saiu, até agora", mA.sobra>=0?"var(--goodtx)":"var(--crittx)")}</div>`);
+  const g = document.createElement("div"); g.className = "grid g2"; app.appendChild(g);
+  const cheio = el => { el.style.gridColumn = "1 / -1"; g.appendChild(el); return el; };
+  /* 2) constatações */
+  const C = an.constatacoes || [];
+  cheio(card(`<div class="top"><span class="topic">${icone("ia")}Constatações</span>${chip(C.some(c=>c.tipo==="alerta")?"crit":"info", pl(C.length,"fato","fatos"))}</div>
+    <div class="hint" style="margin-top:6px">Calculadas pelo programa em cima dos lançamentos. Vermelho = pede ação · amarelo = atenção · verde = bom · azul = informação</div>
+    ${C.map(c=>`<div class="cons ${c.tipo}"><i></i><div>${esc(c.txt)}</div></div>`).join("")}`));
+  /* 3) considerações: onde mexer dá mais resultado */
+  const K = an.consideracoes || [], tk = K.reduce((a,b)=>a+b.valor_mes,0);
+  if(K.length) cheio(card(`<div class="top"><span class="topic">${icone("dinheiro")}Considerações: onde economizar</span>${chip("good", brl(tk)+" por mês")}</div>
+    <div class="headline" style="margin-top:10px">Fazendo tudo isto, sobram ${brl(tk)} por mês: ${brl(tk*12)} em um ano</div>
+    <div class="alav">${K.map(x=>`<div><b>${brl(x.valor_mes)}<small> /mês</small></b><div class="t">${esc(x.titulo)}</div><div class="d">${esc(x.txt)}</div></div>`).join("")}</div>`));
+  /* 4) mês a mês */
+  const cm = cheio(card(`<div class="top"><span class="topic">${icone("gasto")}Mês a mês</span>${chip("info", pl(ms.length,"mês","meses"))}</div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--s3)"></i>entrou</span><span><i style="background:var(--s8)"></i>saiu</span><span><i style="background:var(--s4)"></i>Empreender (dentro do que saiu)</span></div>
+    <div class="chart" id="mm"></div>
+    <div class="rolar"><table class="mesatab" style="margin-top:8px;min-width:640px"><tbody><tr>${["Mês","Entrou","Salário","Saiu","Vida pessoal","Empreender","Reembolsos","Resultado","Por dia"].map((h,i)=>`<td class="meta${i?" num":""}" style="font-weight:650">${h}</td>`).join("")}</tr>
+    ${ms.map(m=>`<tr class="${m.completo?"":"parcial"}"><td>${esc(m.rotulo)}${m.completo?"":` <span class="meta">(até dia ${m.dias})</span>`}</td><td class="num">${brl(m.receita)}</td><td class="num">${brl(m.salario)}</td><td class="num" style="font-weight:650">${brl(m.gasto)}</td><td class="num">${brl(m.vida)}</td><td class="num">${brl(m.empreender)}</td><td class="num">${brl(m.reembolso)}</td><td class="num" style="font-weight:650;color:${m.sobra>=0?"var(--goodtx)":"var(--crittx)"}">${brl(m.sobra)}</td><td class="num">${brl(m.por_dia)}</td></tr>`).join("")}
+    ${comp.length?`<tr><td><b>Média</b> <span class="meta">(meses fechados)</span></td><td class="num"><b>${brl(an.medias.receita)}</b></td><td class="num"><b>${brl(an.medias.salario)}</b></td><td class="num"><b>${brl(an.medias.gasto)}</b></td><td class="num"><b>${brl(an.medias.vida)}</b></td><td class="num"><b>${brl(an.medias.empreender)}</b></td><td></td><td class="num"><b>${brl(an.medias.receita-an.medias.gasto)}</b></td><td class="num"><b>${brl(pdC)}</b></td></tr>`:""}</tbody></table></div>
+    <div class="note">Saiu = gasto já descontados os reembolsos; não entram transferências entre suas contas, pagamento de fatura (as compras do cartão já contam no dia em que foram feitas) nem estoque para revenda. Outubro teve receitas que não se repetem (a venda da rampa, R$ 13 mil).</div>`));
+  grupos($("#mm", cm), ms.map(m => ({label: m.rotulo, vals:[m.receita, m.gasto, m.empreender]})), [{nome:"entrou", cor:"var(--s3)"},{nome:"saiu", cor:"var(--s8)"},{nome:"Empreender", cor:"var(--s4)"}], {h:230, aria:"entrou e saiu por mês"});
+  /* 5) para onde vai: o mês (rosca) e o período inteiro */
+  const catMes = an.categorias.map(c => ({nome:c.cat, valor:c.meses[c.meses.length-1], cor:corCat(c.cat)})).filter(x=>x.valor>0).sort((a,b)=>b.valor-a.valor);
+  const cr = card(`<div class="top"><span class="topic">${icone("gasto")}Para onde foi em ${nomeM(mA)}</span>${chip("info", `até dia ${mA.dias}`)}</div><div class="chart" id="ros" style="margin-top:12px"></div>`); g.appendChild(cr);
+  rosca($("#ros", cr), catMes, {centro:"saiu", aria:"gasto do mês por categoria"});
+  const catTot = an.categorias.filter(c=>c.total>0);
+  const ct = card(`<div class="top"><span class="topic">${icone("gasto")}Para onde foi desde ${esc(ms[0].rotulo)}</span>${chip("info", brl(catTot.reduce((a,b)=>a+b.total,0)))}</div>
+    <div class="hint" style="margin-top:6px">Toque numa barra para ver a média por mês</div><div class="chart" id="cpt"></div>`); g.appendChild(ct);
+  hbarras($("#cpt", ct), catTot.map(c => ({nome:c.cat, valor:c.total, cor:corCat(c.cat), tip:`<b>${esc(c.cat)}</b><br>${brl(c.total)} no período<br>média dos meses fechados: ${brl(c.media)}/mês<br>de escolha (sem fixo): ${brl(c.variavel)}`})), {fmt: v => brl(v), aria:"gasto por categoria no período"});
+  /* 6) categorias mês a mês (mapa de calor) */
+  const cel = (v, mx) => { const a = Math.round(Math.max(0,v)/Math.max(mx,1)*55); return `<td style="background:color-mix(in srgb,var(--s2) ${a}%,transparent)">${v ? brl(v) : "—"}</td>`; };
+  cheio(card(`<div class="top"><span class="topic">${icone("gasto")}Cada categoria, mês a mês</span>${chip("info","mais forte = o pior mês de cada uma")}</div>
+    <div class="rolar heat" style="margin-top:10px"><table><thead><tr><th>Categoria</th>${ms.map(m=>`<th>${esc(m.rotulo)}${m.completo?"":"*"}</th>`).join("")}<th>Média/mês</th><th>Total</th></tr></thead>
+    <tbody>${an.categorias.map(c=>`<tr><td><span class="dot" style="background:${corCat(c.cat)}"></span> ${esc(c.cat)}</td>${c.meses.map(v => cel(v, Math.max(...c.meses))).join("")}<td>${brl(c.media)}</td><td><b>${brl(c.total)}</b></td></tr>`).join("")}</tbody></table></div>
+    <div class="note">* mês em curso, até o dia ${mA.dias}. Média/mês = média dos meses fechados.</div>`));
+  /* 7) os lugares que mais recebem */
+  const L = an.lugares || [], mxL = Math.max(...L.map(l=>l.total), 1);
+  cheio(card(`<div class="top"><span class="topic">${icone("conta")}Para quem vai o dinheiro</span>${chip("info", `os ${L.length} maiores`)}</div>
+    <div class="rolar"><table style="margin-top:8px;min-width:520px"><tbody><tr><td class="meta">#</td><td class="meta">Lugar ou pessoa</td><td class="meta num">Vezes</td><td class="meta num">Média</td><td class="meta num">Total</td></tr>
+    ${L.map((l,i)=>`<tr><td style="color:var(--muted);width:28px">${i+1}</td><td>${esc(l.nome)}<div class="meta">${esc(l.cat)} · última em ${ddmm(parseD(l.ultimo))}</div><div class="barra-lugar" style="width:${(l.total/mxL*100).toFixed(1)}%;background:${corCat(l.cat)}"></div></td><td class="num">${l.vezes}</td><td class="num">${brl(l.medio)}</td><td class="num" style="font-weight:650">${brl(l.total)}</td></tr>`).join("")}</tbody></table></div>`));
+  /* 8) quando e de que tamanho */
+  const sem = an.semana || [];
+  const cs = card(`<div class="top"><span class="topic">${icone("agenda")}Dia da semana</span>${chip("info","vida pessoal")}</div><div class="hint" style="margin-top:6px">Quanto saiu em cada dia da semana desde ${esc(ms[0].rotulo)}</div><div class="chart" id="dsem"></div>`); g.appendChild(cs);
+  const mxS = Math.max(...sem.map(s=>s.total));
+  barras($("#dsem", cs), sem.map(s => ({label:s.dia, vals:[s.total], cor: s.total===mxS ? "var(--s2)" : "var(--s1)", tip:`<b>${s.dia}</b><br>${brl(s.total)} em ${s.vezes} compras<br>média ${brl(s.vezes?s.total/s.vezes:0)} por compra`})), [{nome:"gasto", cor:"var(--s1)"}], {h:190, pl:40, aria:"gasto por dia da semana"});
+  const fx = an.faixas || [];
+  const cf = card(`<div class="top"><span class="topic">${icone("gasto")}Tamanho de cada gasto</span>${chip("info", pl(fx.reduce((a,b)=>a+b.vezes,0),"compra","compras"))}</div><div class="hint" style="margin-top:6px">Quanto somou cada faixa de valor (toque para ver quantas compras)</div><div class="chart" id="fx"></div>`); g.appendChild(cf);
+  hbarras($("#fx", cf), fx.map(x => ({nome:x.faixa, valor:x.total, cor:"var(--s7)", tip:`<b>${esc(x.faixa)}</b><br>${x.vezes} compras · ${brl(x.total)}`})), {fmt: v => brl(v), aria:"gasto por faixa de valor"});
+  /* 9) calendário de calor: cada quadradinho é um dia */
+  const cal = an.calor || {}, hoje0 = new Date(), sem16 = 17;
+  const ini = new Date(hoje0.getFullYear(), hoje0.getMonth(), hoje0.getDate() - ((hoje0.getDay()+6)%7) - 7*(sem16-1));
+  const vals = Object.values(cal).sort((a,b)=>a-b), p90 = vals.length ? vals[Math.floor(vals.length*0.9)] : 1;
+  let q = ""; for(let i=0;i<sem16*7;i++){ const d = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate()+i), v = cal[iso(d)] || 0;
+    q += d > hoje0 ? `<span class="fut"></span>` : `<span data-t="${ddmm(d)} (${DIAS[d.getDay()]}): ${v?brl(v):"nada"}" style="${v?`background:color-mix(in srgb,var(--s8) ${Math.round(18+Math.min(1,v/p90)*72)}%,transparent)`:""}"></span>`; }
+  const cc = cheio(card(`<div class="top"><span class="topic">${icone("agenda")}Calendário do gasto</span>${chip("info","últimas "+sem16+" semanas")}</div>
+    <div class="hint" style="margin-top:6px">Cada quadrado é um dia (colunas = semanas, de segunda a domingo). Mais vermelho = mais gasto. Toque para ver o valor.</div>
+    <div class="rolar"><div class="calor" style="grid-template-columns:repeat(${sem16},minmax(0,1fr))">${q}</div><div class="calor-sem"><span>${ddmm(ini)}</span><span>hoje</span></div></div>`));
+  cc.querySelectorAll(".calor span[data-t]").forEach(s => hover(s, () => esc(s.dataset.t)));
+  /* 10) fixo × de escolha, e o delivery */
+  const cfv = card(`<div class="top"><span class="topic">${icone("conta")}Fixo × de escolha</span>${chip("info", `fixo ${brl(an.medias.fixo)}/mês`)}</div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--s7)"></i>fixo (parcelas, contas, assinaturas)</span><span><i style="background:var(--s4)"></i>de escolha</span></div><div class="chart" id="fv"></div>`); g.appendChild(cfv);
+  barras($("#fv", cfv), ms.map(m => ({label:m.rotulo, vals:[Math.max(0,m.fixo), Math.max(0,m.variavel)]})), [{nome:"fixo", cor:"var(--s7)"},{nome:"de escolha", cor:"var(--s4)"}], {h:200, pl:40, fmt: v => fmtN(v), aria:"fixo e variável por mês"});
+  const dv = an.delivery || {por_mes:{}};
+  const cdv = card(`<div class="top"><span class="topic">${icone("gasto")}Delivery</span>${chip(dv.vezes?"warn":"good", pl(dv.vezes||0,"pedido","pedidos"))}</div>
+    <div class="headline" style="margin-top:10px">${brl(dv.total)} desde ${esc(ms[0].rotulo)}</div><div class="detline">${dv.vezes?`média de ${brl(dv.total/dv.vezes,true)} por pedido`:""}</div><div class="chart" id="dv"></div>`); g.appendChild(cdv);
+  barras($("#dv", cdv), ms.map(m => ({label:m.rotulo, vals:[dv.por_mes[m.mes]||0]})), [{nome:"delivery", cor:"var(--s2)"}], {h:170, pl:40, fmt: v => fmtN(v), aria:"delivery por mês"});
+  /* 11) projeção de 12 meses */
+  const pr = an.projecao;
+  if(pr && pr.pontos){
+    const base = new Date(hoje0.getFullYear(), hoje0.getMonth(), 1), b = pr.base || {};
+    const pts = pr.pontos.map(p => ({x:new Date(base.getFullYear(), base.getMonth()+p.mes, 1), y:p.saldo}));
+    const cpj = cheio(card(`<div class="top"><span class="topic">${icone("dinheiro")}Para onde o dinheiro está indo: os próximos 12 meses</span>${chip(pr.por_mes>=0?"good":"crit", pr.por_mes>=0?`sobra ${brl(pr.por_mes)}/mês`:`falta ${brl(-pr.por_mes)}/mês`)}</div>
+      <div class="headline" style="margin-top:10px">${pr.zera_em ? `No ritmo de hoje, o dinheiro livre acaba em cerca de ${pl(pr.zera_em,"mês","meses")}` : pr.por_mes>=0 ? `No ritmo de hoje, em 12 meses você terá ${brl(pr.pontos[pr.pontos.length-1].saldo)}` : `O dinheiro livre segura 12 meses, mas cai para ${brl(pr.pontos[pr.pontos.length-1].saldo)}`}</div>
+      <div class="chart" id="pj"></div>
+      <div class="grid g2" style="margin-top:12px">
+        <div class="card stat"><div class="lab">Começa com (dinheiro livre hoje)</div><div class="v">${brl(pr.disponivel)}</div><div class="meta">contas ${brl(b.contas)} + Caixinha ${brl(b.caixinha)} − fatura aberta ${brl(b.fatura)}</div></div>
+        <div class="card stat"><div class="lab">Todo mês</div><div class="v" style="color:${pr.por_mes>=0?"var(--goodtx)":"var(--crittx)"}">${pr.por_mes>=0?"+":"−"}${brl(Math.abs(pr.por_mes))}</div><div class="meta">entra salário ${brl(pr.salario_medio)} · sai vida ${brl(pr.vida_media)} + Empreender ${brl(pr.empreender)}${pr.novo_fixo?` + contas novas ${brl(pr.novo_fixo)} (${esc((pr.novos||[]).map(n=>n.nome).join(", "))})`:""}</div></div>
+      </div>
+      <div class="note">É uma estimativa: repete os meses fechados. Não conta receita que não se repete (vendas, bônus) nem o que vai receber. A Caixinha entra no dinheiro livre, mas ela é a garantia do cartão.</div>`));
+    linha($("#pj", cpj), pts, {h:220, zero:true, fmt: v => brl(v), rotX: d => `${MESESL[d.getMonth()].slice(0,3)}/${String(d.getFullYear()).slice(2)}`, aria:"projeção de 12 meses"});
+  }
+}
+
+/* ================= ATALHOS ================= */
+/* 22/12/2026: a aba Links saiu. O atalho de um link de links.json, pelo nome (Google Agenda na aba Agenda, Asaas na Dinheiro) */
+function atalhoDe(nome){ const l = ((D.links||{}).grupos||[]).flatMap(g => g.links||[]).find(x => x.nome === nome);
+  return l && /^https:\/\//.test(l.url) ? `<a class="atalho" href="${esc(l.url)}" target="_blank" rel="noopener" style="margin:0 0 14px"><b>Abrir o ${esc(l.nome)}</b><i aria-hidden="true">↗</i></a>` : ""; }
+/* aba Estudos (pedido dele, Agenda 12/12 14:09: "Todos os cursos da Anthropic quero estudar", "uma área que dê o link",
+   "quero ver todas as aulas"). A lista vem do robô nº 115; curso terminado vem do robô nº 116 ("terminei o curso X" no Agenda).
+   Desde 25/12 a marca de cada aula vale em todos os aparelhos (vai pelo robô nº 126 para o aulas_vistas.json). */
+const ACADEMY = "https://academy.claude.com";
+function aulasVistas(){ const v = {}, o = outrasL();
+  ((D.estudos || {}).vistas || []).forEach(a => v[a] = 1);
+  new Set([...Object.keys(o), ...Object.keys(REMOTO)]).forEach(ch => { if(!ch.startsWith("aula|")) return; if(outraFeita(ch)) v[ch.slice(5)] = 1; else delete v[ch.slice(5)]; });
+  /* a ficha de estudo só é feita depois que ele viu a aula: aula com ficha conta como vista em todo aparelho */
+  const fi = (D.estudos || {}).fichas || {};
+  ((D.estudos || {}).cursos || []).forEach(c => (c.secoes||[]).forEach((s, si) => (s.aulas||[]).forEach((a, ai) => { if(fi[`${c.n}.${si+1}.${ai+1}`]) v[a[2]] = 1; })));
+  return v; }
+function vEstudos(app){
+  const E = D.estudos || {}, C = E.cursos || [], vistas = aulasVistas();
+  const todas = c => (c.secoes||[]).reduce((s,x) => s.concat(x.aulas||[]), []);
+  const vistasDe = c => c.feito ? c.aulas : todas(c).filter(a => vistas[a[2]]).length;
+  const totA = C.reduce((s,c) => s + c.aulas, 0);
+  app.insertAdjacentHTML("beforeend", `<h1>Estudos</h1><p class="sub">Anthropic Academy: ${C.length} cursos e ${totA} aulas${C.every(c => c.gratis !== false) ? ", todos gratuitos" : ""}</p>`);
+  if(!C.length){ app.appendChild(card(`<p class="hint">A lista dos cursos ainda não foi lida.</p>`)); return; }
+  const prox = C.find(c => !c.feito && !c.saiu && vistasDe(c) < c.aulas) || C.find(c => !c.feito && !c.saiu);
+  const agoraId = (estudoAtual().prox || {}).id;
+  const topo = card(`<h2>O seu caminho</h2>
+    <div class="big"><span id="estFeitos"></span> <span style="font-size:.5em;color:var(--muted)">de ${C.length} cursos</span></div>
+    <div class="meter" style="margin:12px 0 8px"><i id="estBarra" style="background:var(--good)"></i></div>
+    <p class="hint" id="estAulas"></p>
+    ${(() => { const S = estudoAtual(); return S.prox && S.aula ? `<div class="atalhos"><a class="atalho" href="${esc(ACADEMY + S.aula.a[2])}" target="_blank" rel="noopener"><b>Continuar de onde parou: ${esc(S.aula.a[0])}</b><i aria-hidden="true">↗</i><span>Curso ${S.prox.n}, ${esc(S.prox.titulo)}${S.aula.sec ? " · " + esc(S.aula.sec) : ""}</span></a></div>` : prox ? `<div class="atalhos"><a class="atalho" href="${esc(prox.link)}" target="_blank" rel="noopener"><b>Continuar: ${prox.n}. ${esc(prox.titulo)}</b><i aria-hidden="true">↗</i><span>${esc(prox.pt)}</span></a></div>` : ""; })()}
+    ${Object.keys(E.fichas || {}).length ? `<div class="frtit" style="margin-top:18px">Suas fichas de estudo</div>${Object.entries(E.fichas).map(([k,f]) => `<div class="tarmini"><span>${esc(k.split(".").slice(1).join("."))} · ${esc(f.titulo)}</span><button class="btn-ficha" type="button" data-ficha="${esc(k)}">Abrir a ficha</button></div>`).join("")}` : ""}
+    <p class="hint" style="margin:14px 0 0">Terminou uma aula? Marque o quadradinho: vale no celular e no computador. Terminou o curso inteiro? Escreva no Agenda <b>terminei o curso</b> e o nome dele, e passa a valer em todos os aparelhos.<br>As aulas são em inglês, no site da Anthropic. Para assistir, você entra com a sua conta de lá (o cadastro é gratuito) e toca em Register no curso.</p>`);
+  app.appendChild(topo);
+  topo.querySelectorAll("[data-ficha]").forEach(b => b.onclick = () => abrirFicha(b.dataset.ficha));
+  const pinta = () => {
+    const feitos = C.filter(c => c.feito).length, v = C.reduce((s,c) => s + vistasDe(c), 0);
+    $("#estFeitos").textContent = feitos; $("#estBarra").style.width = (totA ? Math.round(v/totA*100) : 0) + "%";
+    $("#estAulas").textContent = `${v} de ${totA} aulas vistas`;
+  };
+  (E.grupos || []).forEach(gn => {
+    const lista = C.filter(c => c.grupo === gn); if(!lista.length) return;
+    app.insertAdjacentHTML("beforeend", `<div class="sectitle">${esc(gn)}</div>${(E.notas||{})[gn] ? `<p class="gnota">${esc(E.notas[gn])}</p>` : ""}`);
+    const g = document.createElement("div"); g.className = "grid g2"; app.appendChild(g);
+    lista.forEach(c => {
+      const link = /^https:\/\//.test(c.link) ? c.link : ACADEMY;
+      const selos = [c.feito ? chip("good", "feito em " + ddmm(parseD(c.feito))) : "", c.id === agoraId ? chip("warn", "em andamento") : "", chip("mute", c.aulas + " aulas"),
+        c.certificado ? chip("info", "com certificado") : "", c.saiu ? chip("warn", "saiu do catálogo") : ""].join("");
+      const el = card(`<div class="cab"><span class="ordem">${String(c.n).padStart(2,"0")}</span><h2>${esc(c.titulo)}</h2><div class="selos">${selos}</div></div>
+        <p class="pt">${esc(c.pt)}</p>
+        <div class="meter"><i></i></div><div class="meta cont"></div>
+        <a class="atalho" href="${esc(link)}" target="_blank" rel="noopener"><b>Abrir o curso</b><i aria-hidden="true">↗</i></a>
+        <details><summary>Ver as ${c.aulas} aulas</summary><div class="aulas">${(c.secoes||[]).map((s, si) =>
+          `${s.nome ? `<div class="sec">${esc(s.nome)}</div>` : ""}${(s.aulas||[]).map((a, ai) => { const feita = !!c.feito || !!vistas[a[2]], kf = `${c.n}.${si+1}.${ai+1}`, temF = !!(E.fichas || {})[kf];
+            return `<label class="aula${feita?" vista":""}${indo(outrasL()["aula|" + a[2]]) ? " indo" : ""}"><input type="checkbox" data-k="${esc(a[2])}"${feita?" checked":""}${c.feito || temF ?" disabled":""} aria-label="Marcar a aula como vista">
+              <a href="${esc(ACADEMY + a[2])}" target="_blank" rel="noopener">${esc(a[0])}</a>${temF ? `<button class="btn-ficha" type="button" data-ficha="${esc(kf)}">ficha</button>` : `<span class="tipo">${a[1]==="texto" ? "" : esc(a[1])}</span>`}</label>`; }).join("")}`).join("")}</div></details>`,
+        "curso" + (c.feito ? " feito" : "") + (c.id === agoraId ? " agora" : ""));
+      const conta = () => { const v = vistasDe(c); el.querySelector(".meter i").style.width = (c.aulas ? Math.round(v/c.aulas*100) : 0) + "%";
+        el.querySelector(".cont").textContent = c.feito ? "Curso terminado" : `${v} de ${c.aulas} aulas vistas`; };
+      el.querySelectorAll("input[type=checkbox]").forEach(cx => cx.onchange = () => {
+        tocaOutra("aula|" + cx.dataset.k, cx.checked);
+      });
+      el.querySelectorAll(".aula a").forEach(a => a.onclick = e => e.stopPropagation());
+      el.querySelectorAll("[data-ficha]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); abrirFicha(b.dataset.ficha); });
+      conta(); g.appendChild(el);
+    });
+  });
+  pinta();
+}
+function trancado(errada){
+  $("#hdr").hidden = true; $("#rodape").hidden = true;
+  $("#app").innerHTML = `<div class="portaria"><img src="img/entrada${innerWidth<=700?"-m":""}.webp" alt=""><div class="box vidro">${selo()}
+    <h1>Painel trancado</h1><p class="sub">${errada?"A chave deste aparelho não abre mais os dados. ":""}Abra pelo link que chegou no seu WhatsApp, ou cole ele aqui. Depois da primeira vez, este aparelho lembra.</p>
+    <form id="colar"><input type="text" inputmode="url" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Cole aqui o link do painel" aria-label="Link do painel"><button>Abrir o painel</button><p class="erro" hidden>Esse não é o link inteiro. Copie a mensagem toda do WhatsApp e cole de novo.</p></form></div></div>`;
+  $("#colar").onsubmit = e => { e.preventDefault(); const s = $("#colar input").value.trim(), m = s.match(/#k=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/) || s.match(/^([A-Za-z0-9_-]{43})$/);
+    if(!m){ $("#colar .erro").hidden = false; return; }
+    try{ localStorage.setItem("chave", m[1]); }catch(_){} location.replace(location.pathname + "#k=" + m[1]); location.reload(); };
+}
+/* a abertura: o selo se desenha, as palavras passam e o contador vai de 000 a 100. Inteira na primeira vez que o
+   aparelho abre o painel na sessão; curta nas seguintes (ele aperta Atualizar muitas vezes). */
+function abertura(){
+  const el = $("#abertura"); el.hidden = false;
+  let ja = false; try{ ja = sessionStorage.getItem("abriu")==="1"; sessionStorage.setItem("abriu","1"); }catch(e){}
+  const dur = ja ? 750 : 2100, palavras = ja ? ["Devagar, que eu tô com pressa."] : ["Ordem", "Progresso", "Devagar, que eu tô com pressa."];   /* o lema dele (14/12/2026) no lugar da frase antiga */
+  const pal = $("#abPalavra"), num = $("#abNumero"), tri = $("#abTrilho"); let qual = -1;
+  const mostra = i => { if(i === qual) return; qual = i; pal.textContent = palavras[i];
+    pal.animate([{opacity:0, filter:"blur(8px)", transform:"translateY(18px)"}, {opacity:1, filter:"blur(0px)", transform:"translateY(0)"}], {duration:420, easing:"cubic-bezier(.22,1,.36,1)"}); };
+  return new Promise(ok => { const t0 = performance.now();
+    const passo = t => { const k = Math.min(1, (t-t0)/dur), p = Math.round(k*100);
+      num.textContent = String(p).padStart(3,"0"); tri.style.transform = `scaleX(${k})`; mostra(Math.min(palavras.length-1, Math.floor(k*palavras.length*.999)));
+      if(k < 1) requestAnimationFrame(passo); else setTimeout(ok, 380); };
+    requestAnimationFrame(passo); });
+}
+/* a cortina sobe e o painel entra por baixo dela */
+function levanta(depois){
+  const el = $("#abertura"), raiz = document.documentElement;
+  if(PARADO){ el.hidden = true; raiz.classList.add("aberto","erguido"); depois && depois(); return; }
+  el.classList.add("sai");
+  setTimeout(() => { ABERTO = true; raiz.classList.add("aberto"); depois && depois(); }, 330);
+  setTimeout(() => { el.hidden = true; }, 1200);
+  setTimeout(() => raiz.classList.add("erguido"), 3600);   /* depois disso a colunata não sobe de novo (ex.: tela que mudou de largura) */
+}
+/* 25/12/2026: voltou para o painel (no celular ele fica aberto por dias), ele busca os dados novos sozinho. Aberto na frente,
+   olha o canal de minuto em minuto (é pouca coisa) e os dados a cada 10. Sem internet, fica como está e tenta de novo. */
+let ULT_DADOS = Date.now(), REVENDO = false;
+async function reve(voltou){ if(PREVIA || !D || REVENDO || document.hidden) return; REVENDO = true;
+  try{ let novo = false; if(Date.now() - ULT_DADOS > (voltou ? 30e3 : 600e3)){ const d = await carregar(); ULT_DADOS = Date.now(); novo = d.gerado !== D.gerado; D = d; if(novo) concilia(); }
+    if(await leCanal() || novo) redesenha(); if(voltou) enviaPendentes(); }catch(e){} REVENDO = false; }
+document.addEventListener("visibilitychange", () => reve(true)); addEventListener("pageshow", e => { if(e.persisted) reve(true); });
+addEventListener("online", () => reve(true)); setInterval(() => reve(false), 60e3);
+trocaFoto(ABA);   /* a foto do topo já vai carregando enquanto os dados abrem */
+Promise.allSettled([carregar(), PARADO ? null : abertura()]).then(([r]) => {
+  if(r.status === "fulfilled"){ D = r.value; concilia(); $("#hdr").hidden = false; colunas(); render(false); leCanal().then(mudou => { if(mudou) redesenha(); }).catch(() => {});
+    levanta(() => { if(PARADO) return; const app = $("#app"); app.classList.add("anima"); animaTopo(120); entradas(app, 620); }); }
+  else { const e = r.reason;
+    if(e && e.trancado) trancado(e.errada); else $("#app").innerHTML = `<div class="lock"><div class="box"><h1 style="font-size:20px">Não consegui abrir</h1><p class="sub">${esc(e && e.message || e)}</p></div></div>`;
+    levanta(); }
+});
+</script>
+</body>
+</html>
